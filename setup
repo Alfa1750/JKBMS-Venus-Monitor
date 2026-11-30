@@ -1,4 +1,4 @@
 #!/bin/bash
-# SetupHelper-managed installation/uninstallation.
+# Let SetupHelper handle its standard install/uninstall prompt and lifecycle.
+standardPromptAndActions='yes'
 source "/data/SetupHelper/HelperResources/IncludeHelpers"
-endScript INSTALL_FILES INSTALL_SERVICES
