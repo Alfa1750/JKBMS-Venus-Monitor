@@ -117,3 +117,9 @@ Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dep
 ## BLE lifecycle review (2026-11-30)
 - Replaced one-shot transport loop with a reconnect-loop scaffold and session cleanup that stops notification attempts, disconnects the peripheral, drops the D-Bus connection reference, and clears frame assembly state.
 - Still unverified: dbus-fast Properties signal wiring, permission model, GATT connect/disconnect semantics, request cadence and behavior on Venus OS. This code remains a scaffold; no tests or Pi operations.
+
+
+## Measurement-only D-Bus service scaffold (2026-11-30)
+- Added `src/dbus_service.py` using the target's Victron velib_python `VeDbusService` pattern and GLib scheduling. Paths are limited to identity/management, connection state and measurement/monitoring values (SOC, capacity, consumed Ah, voltage/current/power, temperature and cell statistics); no charge/discharge voltage/current limit, DVCC or control paths are published.
+- Integrated D-Bus updates with the BLE transport callback in `src/main.py`, using a separate BLE worker thread and GLib main loop.
+- This is unvalidated scaffold code. Service naming, API compatibility, update threading, D-Bus permissions and systemcalc interaction need test-Pi validation. No tests/build/install/device activity performed.
