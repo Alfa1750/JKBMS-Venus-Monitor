@@ -19,7 +19,7 @@ class JKDbusService:
         self.service = VeDbusService(self.service_name, register=False)
         for path, value in (
             ("/Mgmt/ProcessName", __file__),
-            ("/Mgmt/ProcessVersion", "0.1.2"),
+            ("/Mgmt/ProcessVersion", "0.1.3"),
             ("/Mgmt/Connection", "Bluetooth LE JK-BMS"),
             ("/DeviceInstance", int(instance)),
             ("/ProductId", 0xB001),
