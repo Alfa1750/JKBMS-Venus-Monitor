@@ -35,3 +35,8 @@
 - Bleak is not installed; project will avoid assuming it and investigate direct BlueZ D-Bus access.
 - Probe command `head -30` encountered a BusyBox syntax error, with no impact on other results.
 - GATT, D-Bus service registration and systemcalc behavior remain unverified.
+
+## Restricted JK read-request milestone
+- Added `src/jk_requests.py` with an allowlist-only builder for protocol requests 0x96 and 0x97; unsupported command values are rejected.
+- Added synthetic request-frame tests. They have not been executed.
+- BLE transport implementation is still pending; request framing is isolated from transport.
