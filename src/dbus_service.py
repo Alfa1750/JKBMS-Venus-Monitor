@@ -29,17 +29,17 @@ class JKDbusService:
             ("/HardwareVersion", 0),
             ("/Connected", 0),
             ("/CustomName", name),
-            ("/Soc", None),
-            ("/Capacity", None),
-            ("/ConsumedAh", None),
-            ("/TimeToGo", None),
-            ("/Dc/0/Voltage", None),
-            ("/Dc/0/Current", None),
-            ("/Dc/0/Power", None),
-            ("/Dc/0/Temperature", None),
-            ("/System/MinCellVoltage", None),
-            ("/System/MaxCellVoltage", None),
-            ("/System/CellVoltageDeviation", None),
+            ("/Soc", 0),
+            ("/Capacity", 0.0),
+            ("/ConsumedAh", 0.0),
+            ("/TimeToGo", -1),
+            ("/Dc/0/Voltage", 0.0),
+            ("/Dc/0/Current", 0.0),
+            ("/Dc/0/Power", 0.0),
+            ("/Dc/0/Temperature", 0.0),
+            ("/System/MinCellVoltage", 0.0),
+            ("/System/MaxCellVoltage", 0.0),
+            ("/System/CellVoltageDeviation", 0.0),
         ):
             self.service.add_path(path, value)
         # Explicit registration after paths are added; VeDbusService defaults to auto-register.
@@ -56,10 +56,10 @@ class JKDbusService:
                 "/Dc/0/Voltage": m.voltage,
                 "/Dc/0/Current": m.current,
                 "/Dc/0/Power": m.power,
-                "/Dc/0/Temperature": m.mos_temperature_c,
-                "/System/MinCellVoltage": m.min_cell_voltage,
-                "/System/MaxCellVoltage": m.max_cell_voltage,
-                "/System/CellVoltageDeviation": m.delta_cell_voltage,
+                "/Dc/0/Temperature": m.mos_temperature_c if m.mos_temperature_c is not None else 0.0,
+                "/System/MinCellVoltage": m.min_cell_voltage if m.min_cell_voltage is not None else 0.0,
+                "/System/MaxCellVoltage": m.max_cell_voltage if m.max_cell_voltage is not None else 0.0,
+                "/System/CellVoltageDeviation": m.delta_cell_voltage if m.delta_cell_voltage is not None else 0.0,
             }
             for path, value in values.items():
                 self.service[path] = value
