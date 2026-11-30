@@ -121,3 +121,9 @@
 ## 2026-11-30 — BLE connection setup timeout
 - Added a 60-second bound to initial BLE connection setup/discovery.
 - Static review only; no tests or runtime verification.
+
+
+## 2026-11-30 — SetupHelper package skeleton
+- Added initial package metadata, setup script, service run/log scripts and config example.
+- Service creates a persistent empty-MAC configuration template on first start and exits safely.
+- Static work only; SetupHelper integration and runtime remain unverified.
