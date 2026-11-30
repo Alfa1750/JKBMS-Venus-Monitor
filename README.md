@@ -13,8 +13,8 @@ A standalone, lightweight Venus OS monitor for one JK-BMS over Bluetooth LE, pub
 - Frame assembler and checksum validation: `src/jk_frame.py`.
 - JK02_32S decoder: `src/jk02_32s.py`.
 - Restricted read-request builder: `src/jk_requests.py` (0x96 and 0x97 only).
-- Direct BlueZ D-Bus transport scaffold: `src/bluez_transport.py`.
-- Basic configuration: `src/config.py`.
+- Direct BlueZ D-Bus transport scaffold with reconnect/freshness handling: `src/bluez_transport.py` (not runtime-tested).
+- Configuration validation: `src/config.py`.
 - Measurement-only D-Bus service scaffold: `src/dbus_service.py`.
 - Application entry point: `src/main.py`.
 
