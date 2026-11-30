@@ -253,3 +253,9 @@
 - Live telemetry continues to update; connecting a charger produces immediate visible changes, including small charging-current variations.
 - User reports confidence that the BLE connection stays up continuously, with no observed reconnects during the test.
 - Positive initial real-world validation of the reduced recurring-polling experiment. Long-duration endurance remains to be established.
+
+
+## 2026-11-30 — v0.1.5 planned presentation/data completeness items
+- Plan to clean up numeric presentation precision (voltage/current; avoid long floating-point representations such as 9.883000000000001; likely display/publish rounded to 2 decimals without modifying raw decoder values or calculations).
+- Plan to investigate why individual cell voltages are not visible in Venus OS detail view although minimum and maximum cell voltage are displayed; trace decoder data and D-Bus publication paths.
+- No code changes or tests yet. v0.1.4 is the current positive live-test version and v0.1.3 remains frozen as fallback.
