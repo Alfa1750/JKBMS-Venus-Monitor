@@ -28,10 +28,10 @@ JK_CHAR = "0000ffe1-0000-1000-8000-00805f9b34fb"
 
 
 class BluezJKTransport:
-    def __init__(self, address: str, on_measurements: Callable, adapter: str = "hci0"):
+    def __init__(self, address: str, on_measurements: Callable, adapter: str = "hci0", on_disconnect: Callable | None = None):
         self.address = address.upper()
         self.adapter = adapter
-        self.on_measurements = on_measurements
+        self.on_measurements = on_measurements\n        self.on_disconnect = on_disconnect
         self.bus = None
         self.device_path = None
         self.characteristic = None
