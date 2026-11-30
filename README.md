@@ -41,3 +41,6 @@ Initial package files have been added (`version`, `gitHubInfo`, `setup`, `servic
 
 
 SetupHelper pre-release note: the setup script now explicitly invokes the documented `INSTALL_SERVICES` action after sourcing IncludeHelpers. This remains untested on Venus OS; do not install until package/service path and runtime lifecycle have been reviewed.
+
+
+Application lifecycle note: a terminal exception escaping the BLE worker now requests GLib main-loop termination. This is a static code correction and has not been runtime-tested.
