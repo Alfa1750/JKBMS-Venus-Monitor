@@ -163,3 +163,8 @@
 ## 2026-11-30 — Service wait for configuration
 - Run script creates a template if missing and waits for a MAC-shaped address to avoid restart churn while configuration is incomplete.
 - Static-only change; not tested on target.
+
+
+## 2026-11-30 — Canonical battery consumed-Ah path
+- Corrected D-Bus consumed amp-hours path from `/ConsumedAh` to Victron's documented `/ConsumedAmphours`.
+- Static-only change; no test or runtime validation.
