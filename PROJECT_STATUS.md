@@ -166,3 +166,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Static review found that `setup` invoked `INSTALL_SERVICES` but omitted the `INSTALL_FILES` action. This could leave package files uninstalled by SetupHelper.
 - Corrected the action list to `INSTALL_FILES INSTALL_SERVICES`; commit was verified and `setup` reread from GitHub.
 - This is a source/documentation correction only. SetupHelper execution, package install/uninstall and service behavior remain untested and require explicit approval.
+
+
+## SetupHelper prompt/lifecycle correction — 2026-11-30
+- Upstream genericSetupScript was inspected. The package setup script must set `standardPromptAndActions='yes'` before sourcing IncludeHelpers for the standard install/uninstall prompt and automatic lifecycle.
+- Replaced the previous direct endScript invocation with that documented standard flow. SetupHelper handles its standard install/uninstall actions; no custom prompt was added.
+- Static GitHub correction/readback only; package execution remains untested.
