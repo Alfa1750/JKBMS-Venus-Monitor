@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from jk_frame import validate_frame
+from .jk_frame import validate_frame
 
 
 @dataclass(frozen=True)
