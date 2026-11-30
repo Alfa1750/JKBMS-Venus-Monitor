@@ -39,6 +39,7 @@ class BluezJKTransport:
         self.assembler = FrameAssembler()
         self._closed = False
         self._notify_handler = None
+        self._properties_proxy = None
         self.last_valid_frame = None
 
     async def _proxy(self, path, interface):
@@ -117,6 +118,7 @@ class BluezJKTransport:
 
         char_obj = self.bus.get_proxy_object(BLUEZ, self.characteristic_path, await self.bus.introspect(BLUEZ, self.characteristic_path))
         properties = char_obj.get_interface(PROPERTIES)
+        self._properties_proxy = properties
         properties.on_properties_changed(self._properties_changed)
         await self.characteristic.call_start_notify()
         self.last_valid_frame = asyncio.get_running_loop().time()
@@ -140,6 +142,13 @@ class BluezJKTransport:
             self.on_measurements(measurement)
 
     async def _disconnect_session(self):
+        # Unsubscribe before disconnecting so session cleanup is explicit and repeatable.
+        if self._properties_proxy is not None:
+            try:
+                self._properties_proxy.off_properties_changed(self._properties_changed)
+            except Exception:
+                pass
+            self._properties_proxy = None
         if self.characteristic is not None:
             try:
                 await self.characteristic.call_stop_notify()
