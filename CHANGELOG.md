@@ -158,3 +158,8 @@
 ## 2026-11-30 — BLE polling write-mode follow-up
 - Periodic polling requests now use the same negotiated write mode as initial requests.
 - Static code correction; no runtime validation.
+
+
+## 2026-11-30 — Service wait for configuration
+- Run script creates a template if missing and waits for a MAC-shaped address to avoid restart churn while configuration is incomplete.
+- Static-only change; not tested on target.
