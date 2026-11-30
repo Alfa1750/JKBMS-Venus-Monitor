@@ -38,6 +38,7 @@ class BluezJKTransport:
         self.assembler = FrameAssembler()
         self._closed = False
         self._notify_handler = None
+        self.last_valid_frame = None
 
     async def _proxy(self, path, interface):
         introspection = await self.bus.introspect(BLUEZ, path)
@@ -49,12 +50,18 @@ class BluezJKTransport:
         return await root.call_get_managed_objects()
 
     async def _find_device(self, objects):
-        target = self.address.replace(":", "_")
         for path, interfaces in objects.items():
             props = interfaces.get(DEVICE)
-            if props and str(props.get("Address", Variant("s", "")).value).upper() == self.address:
-                return path
-        return f"/org/bluez/{self.adapter}/dev_{target}"
+            if props:
+                address = props.get("Address")
+                address = address.value if isinstance(address, Variant) else address
+                if str(address or "").upper() == self.address:
+                    return path
+        return None
+
+    @staticmethod
+    def _unwrap(value):
+        return value.value if isinstance(value, Variant) else value
 
     async def _property(self, path, interface, name):
         props = await self._proxy(path, PROPERTIES)
@@ -71,7 +78,7 @@ class BluezJKTransport:
             for _ in range(30):
                 objects = await self._managed_objects()
                 self.device_path = await self._find_device(objects)
-                if self.device_path in objects:
+                if self.device_path:
                     break
                 await asyncio.sleep(1)
             else:
@@ -87,9 +94,11 @@ class BluezJKTransport:
         for _ in range(30):
             objects = await self._managed_objects()
             service_paths = [p for p, i in objects.items() if SERVICE in i and
-                             i[SERVICE].get("UUID", Variant("s", "")).value.lower() == JK_SERVICE]
+                             p.startswith(self.device_path + "/") and
+                             str(self._unwrap(i[SERVICE].get("UUID", ""))).lower() == JK_SERVICE]
             char_paths = [p for p, i in objects.items() if CHAR in i and
-                          i[CHAR].get("UUID", Variant("s", "")).value.lower() == JK_CHAR]
+                          p.startswith(self.device_path + "/") and
+                          str(self._unwrap(i[CHAR].get("UUID", ""))).lower() == JK_CHAR]
             if service_paths and char_paths:
                 self.characteristic_path = char_paths[0]
                 self.characteristic = await self._proxy(char_paths[0], CHAR)
@@ -119,6 +128,7 @@ class BluezJKTransport:
                 measurement = decode_jk02_32s(frame)
             except ValueError:
                 continue
+            self.last_valid_frame = asyncio.get_running_loop().time()
             self.on_measurements(measurement)
 
     async def close(self):
