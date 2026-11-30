@@ -209,3 +209,14 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - User-provided v0.1.2 test-Pi log pinpointed a `TypeError: can't concat list to bytearray` in dbus-fast marshalling when `call_write_value` received `list(build_read_request(...))`.
 - The request builder already returns `bytes`; transport calls now pass those bytes directly for initial and periodic 0x96/0x97 writes, rather than converting them to a Python list.
 - Corrective patch version 0.1.3 committed and readback verified. No tests, builds, installations, restarts or device operations performed by the assistant.
+
+
+## Milestone — confirmed working fallback 0.1.3 (2026-11-30)
+<badge>FUNCTIONAL BASELINE — FROZEN</badge>
+- **User-confirmed live test:** version 0.1.3 successfully connects to the JK-BMS and receives real telemetry.
+- It registers/presents as a battery in Venus OS and is visible as a battery on the Venus OS display. This is the key functional milestone.
+- **Version 0.1.3 is frozen and must not be changed.** Preserve it as a dependable fallback. Do not edit, amend, replace, or rebuild its source/package under the 0.1.3 version label.
+- All new development begins at **0.1.4**.
+- Known limitation: BLE session is unstable and repeatedly disconnects/reconnects every few seconds, causing repeated audible JK-BMS connection beeps.
+- Next technical focus: compare the BLE session/connection and request-handling approach with the user's BTInfoScreen implementation, which reportedly stays connected after startup. This is a research hypothesis, not a confirmed root cause.
+- No new runtime tests, builds, installations, service actions or hardware operations were performed as part of documenting this milestone.
