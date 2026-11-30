@@ -191,3 +191,8 @@
 - Static-review pass and SetupHelper package skeleton are considered sufficient to begin the first controlled installation attempt on the designated clean Venus OS 3.85 test Pi.
 - Remaining validation is now test-target work: package installation, configuration, BLE telemetry, D-Bus service registration and values, systemcalc/regulation behavior, service lifecycle, and uninstall/config preservation.
 - No installation, test, service start, build or device operation has been performed. Explicit user approval remains required.
+
+
+## 2026-11-30 — Version baseline set to 0.1.0
+- Established this repository's independent version sequence at 0.1.0, replacing the inherited development suffix.
+- Package version metadata and D-Bus ProcessVersion aligned.
