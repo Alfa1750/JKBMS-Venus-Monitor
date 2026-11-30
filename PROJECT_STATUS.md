@@ -99,3 +99,10 @@ Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dep
 - These tests are not executed. They do not prove BLE operation or decoder accuracy against a captured live frame.
 - Direct BlueZ D-Bus transport is the preferred design candidate following the user-provided Venus OS probe, but remains unimplemented/unverified.
 - Remaining work: implement transport, application/service lifecycle, D-Bus measurement-only battery service, configuration, SetupHelper installer/uninstaller, static review, and documentation. No installation, build, test run, or device operation has been performed.
+
+
+## BLE transport scaffold (not validated)
+- Added `src/bluez_transport.py` as an isolated direct-BlueZ D-Bus transport candidate, using dbus-fast, GATT discovery, notification handling, frame assembly and allowlisted 0x96/0x97 request writes only.
+- Added minimal configuration loader and entry-point scaffold in `src/config.py` and `src/main.py`.
+- This is an incomplete scaffold: notification callback/proxy behavior, GATT discovery timing, device addressing, permissions and all runtime behavior are unverified. The entry point currently logs measurements only; no Victron D-Bus publishing is wired.
+- No tests, builds, installations, service starts or device operations were run.
