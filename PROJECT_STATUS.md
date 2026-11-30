@@ -149,3 +149,8 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 ## Setup service configuration wait — 2026-11-30
 - Service run script creates the configuration template if absent, then waits in 15-second intervals for a syntactically MAC-shaped address instead of exiting into a runit restart loop.
 - Static readback verified. This is only a shell-level gate; full JSON validation still occurs in Python and remains untested.
+
+
+## Canonical consumed-Ah path correction — 2026-11-30
+- Victron battery-service reference documents `/ConsumedAmphours`; the scaffold previously used noncanonical `/ConsumedAh`.
+- Corrected the published path and update mapping to `/ConsumedAmphours`. Static GitHub readback verified. Runtime consumer behavior remains untested.
