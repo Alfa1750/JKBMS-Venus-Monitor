@@ -14,3 +14,7 @@
 - Identified read-only data fields to prioritize and write/control functionality to exclude.
 - Inspected dbus-serialbattery BLE transport reference: it uses Bleak; dependency availability on Venus OS remains unverified. Stack-reset behavior is explicitly excluded.
 - Added BLE_DECODER_DESIGN.md. No implementation or live device test.
+
+## 2026-11-30 — Venus OS 3.85 test target prepared
+- User reports a freshly installed clean test Pi running Venus OS 3.85.
+- Added a read-only diagnostic probe document to establish Python, Bluetooth/BlueZ and Victron D-Bus library availability. No installs or device actions performed.
