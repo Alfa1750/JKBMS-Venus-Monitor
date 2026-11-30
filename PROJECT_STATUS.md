@@ -43,3 +43,11 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Disconnect-session cleanup now notifies the D-Bus service; a telemetry freshness watchdog (20 seconds) triggers reconnect when valid telemetry stops, including the initial waiting period.
 - Config validation now checks MAC syntax, adapter naming, non-negative integer instance and non-empty device name.
 - These are code-only static changes; no tests, build, install or device activity was performed. API/runtime behavior is still unverified.
+
+
+## D-Bus static review findings — 2026-11-30
+- The D-Bus service scaffold currently uses a fixed service name and has no explicit identity/instance conflict guard; this needs correction before packaging.
+- The service currently declares some measurement paths with initial None values; compatibility of these values and the path set with Venus OS needs validation.
+- The decoded JKMeasurements structure includes fields not yet published (cell count/indexes, individual cells, temperature 1/2, balancing, SOH and cycles). Scope prioritization for release is still needed.
+- SetupHelper packaging was re-reviewed against upstream PackageDevelopmentGuidelines v6+; package scripts need helper sourcing and explicit install/uninstall lifecycle handling. Do not copy/vend SetupHelper itself.
+- No test/build/install/device operations were performed.
