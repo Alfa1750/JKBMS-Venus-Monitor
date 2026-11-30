@@ -111,3 +111,13 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Upstream SetupHelper v6+ ServiceResources/CommonResources were inspected directly. Confirmed the documented endScript action is `INSTALL_SERVICES` (plural), and install/uninstall is handled by helper service lifecycle functions.
 - setup now sources IncludeHelpers and invokes `endScript INSTALL_SERVICES`; prior generic standardPromptAndActions usage was removed.
 - Static repository change/readback only; actual helper execution and install/uninstall remain unverified and require user approval.
+
+
+## Main-loop failure handling — 2026-11-30
+- Static review found that an unexpected terminal exception from the BLE worker was logged but left the GLib main loop running indefinitely.
+- `src/main.py` now requests GLib loop termination on terminal worker exception; disconnect state is still queued in the worker's finally block.
+- No runtime verification.
+
+## Remaining static-review risk
+- D-Bus service instance collisions and stale-data display behavior outside BLE reconnect cycles remain unresolved.
+- Service package location assumptions, config-preservation behavior on uninstall, and install package content placement remain unverified.
