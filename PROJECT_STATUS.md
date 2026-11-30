@@ -254,3 +254,12 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - User observed floating-point artifacts / excessive decimal digits in displayed voltage and current (example current display: 9.883000000000001). Planned presentation fix: publish appropriately rounded display values (tentatively voltage and current to 2 decimal places), without changing raw decoder values or internal calculations.
 - User also confirmed that Venus OS detail view shows lowest and highest cell voltage but does not show individual cell voltages. Planned investigation: trace individual cell values from JK frame decoder through the D-Bus service and identify the correct supported D-Bus paths needed for their visibility in the detail view.
 - These are planning notes for v0.1.5; no implementation or tests yet. Keep v0.1.4 and frozen v0.1.3 unchanged.
+
+
+## v0.1.5 — implementation prepared (2026-11-30)
+- D-Bus display formatting callbacks now present battery voltage and current with 2 decimals and power with 0 decimals, without rounding the underlying numeric values used by calculations.
+- Added individual cell-voltage D-Bus paths using the documented Remote Console-style `/Voltages/Cell1..N` format, dynamically created on first telemetry update based on decoded cell count.
+- Added `/System/NrOfCellsPerBattery` plus `/Voltages/Sum`, `/Voltages/Diff`, `/Voltages/Min` and `/Voltages/Max` paths; cell display formatting uses 3 decimals.
+- Package version and SetupHelper metadata updated to 0.1.5.
+- Source and documentation changes only. No tests, builds, installations, service actions or hardware operations were performed. The v0.1.4 live-test baseline and frozen v0.1.3 fallback are preserved.
+- Runtime verification is still required to confirm which individual-cell paths Venus OS detail view consumes on the target.
