@@ -138,3 +138,8 @@
 ## 2026-11-30 — Main loop termination fix
 - Fixed terminal BLE worker exception handling so the GLib main loop exits instead of remaining idle indefinitely.
 - Static code review only; runtime unverified.
+
+
+## 2026-11-30 — D-Bus metadata consistency
+- D-Bus ProcessVersion now reports package version `0.1d1` instead of `development`.
+- Instance collision, custom path compatibility, and disconnect presentation remain unverified.
