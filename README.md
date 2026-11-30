@@ -44,3 +44,6 @@ SetupHelper pre-release note: the setup script now explicitly invokes the docume
 
 
 Application lifecycle note: a terminal exception escaping the BLE worker now requests GLib main-loop termination. This is a static code correction and has not been runtime-tested.
+
+
+D-Bus review note: ProcessVersion reports `0.1d1`. The fixed service name is intended for a single monitor instance; DeviceInstance collisions and custom path consumption must be validated on the test Pi. TimeToGo remains unavailable (-1).
