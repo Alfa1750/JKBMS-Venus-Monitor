@@ -1,7 +1,5 @@
 """Measurement-only Victron battery D-Bus service."""
 from __future__ import annotations
-import os
-import platform
 import sys
 from gi.repository import GLib
 from dbus.mainloop.glib import DBusGMainLoop
@@ -17,13 +15,14 @@ class JKDbusService:
 
     def __init__(self, instance=0, name="JK-BMS Monitor"):
         DBusGMainLoop(set_as_default=True)
-        self.service = VeDbusService("com.victronenergy.battery.jkbmsmon", register=False)
+        self.service_name = "com.victronenergy.battery.jkbmsmon"
+        self.service = VeDbusService(self.service_name, register=False)
         for path, value in (
             ("/Mgmt/ProcessName", __file__),
             ("/Mgmt/ProcessVersion", "development"),
             ("/Mgmt/Connection", "Bluetooth LE JK-BMS"),
             ("/DeviceInstance", int(instance)),
-            ("/ProductId", 0),
+            ("/ProductId", 0xB001),
             ("/ProductName", "JK-BMS Monitor"),
             ("/FirmwareVersion", 0),
             ("/HardwareVersion", 0),
