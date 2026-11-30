@@ -176,7 +176,7 @@ class BluezJKTransport:
     async def run(self):
         while not self._closed:
             try:
-                await self.connect()
+                await asyncio.wait_for(self.connect(), timeout=60)
                 while not self._closed:
                     await asyncio.sleep(5)
                     if self.last_valid_frame is not None and asyncio.get_running_loop().time() - self.last_valid_frame > 20:
