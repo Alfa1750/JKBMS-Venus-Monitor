@@ -70,3 +70,4 @@ class JKDbusService:
             self.service["/Connected"] = 0
             return False
         GLib.idle_add(apply)
+
