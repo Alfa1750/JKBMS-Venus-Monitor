@@ -1,34 +1,36 @@
 # JK-BMS Venus Monitor
 
-A lightweight standalone Venus OS monitor reading JK-BMS over BLE and publishing monitoring data through Victron D-Bus.
+A standalone, lightweight Venus OS monitor for one JK-BMS over Bluetooth LE, publishing read-only measurement data through a Victron battery D-Bus service.
 
 ## Scope
-- One JK-BMS, initial protocol target JK02_32S.
-- Read-only monitoring values.
-- Minimal Python application and Victron D-Bus battery service.
-- Test Pi only for initial validation.
+- One JK-BMS, initial protocol JK02_32S.
+- BLE transport candidate using BlueZ D-Bus (not yet validated).
+- Read-only monitoring values; no CCL/DCL/CVL, DVCC or other charge-control paths.
+- Venus OS 3.85 target, initial validation on a clean test Raspberry Pi only.
+- No MQTT, Node-RED, dbus-serialbattery or Bleak dependency.
 
-## BLE reference
-BT Info Screen uses the external `syssi/esphome-jk-bms` component, `jk_bms_ble`, protocol JK02_32S, throttled at 5s. The upstream component source and test frames are being used as protocol reference. Its Apache-2.0 license must be retained for derivative ported material. Its ESPHome C++ implementation is not directly usable on Venus OS; decoder adaptation and BLE transport work remain.
+## Current implementation
+- Frame assembler and checksum validation: `src/jk_frame.py`.
+- JK02_32S decoder: `src/jk02_32s.py`.
+- Restricted read-request builder: `src/jk_requests.py` (0x96 and 0x97 only).
+- Direct BlueZ D-Bus transport scaffold: `src/bluez_transport.py`.
+- Basic configuration: `src/config.py`.
+- Measurement-only D-Bus service scaffold: `src/dbus_service.py`.
+- Application entry point: `src/main.py`.
 
-## Safety boundary
-Monitoring only: no CCL/DCL, CVL, DVCC or other charge-control signals. Actual system behavior must be validated on the test Pi.
+## Important status
+The code is a development scaffold, not an installable release. Tests are synthetic and have not been executed. BLE, D-Bus registration, systemcalc/regulation behavior, reconnects and SetupHelper packaging remain unvalidated. No test Pi operations have been performed.
 
-## Installer
-SetupHelper-compatible installation/uninstall package is intended. SetupHelper itself will not be vendored.
+## Safety and development rules
+- Never publish charger-control signals.
+- Never operate on the production camper Pi.
+- Builds, tests, installation, service starts and device operations require explicit user approval.
+- Do not claim that absence of control paths guarantees no influence on systemcalc or charger regulation until validated on the test Pi.
 
-See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AGENTS.md](AGENTS.md).
-## Decoder and BLE design
-See [BLE_DECODER_DESIGN.md](BLE_DECODER_DESIGN.md) for protocol frame handling, data scope, transport research and testing approach. The BLE runtime choice is not yet verified.
-
-## Test target
-A clean test Raspberry Pi running Venus OS 3.85 is available for compatibility checks. See [VENUS_OS_385_PROBE.md](VENUS_OS_385_PROBE.md) for a read-only environment probe; no installation or live BLE test is initiated automatically.
-
-## Decoder scaffold
-A first isolated frame-assembly and checksum-validation module is in `src/jk_frame.py`; synthetic tests are in `tests/`. It is not yet a full decoder or BLE application, and tests have not been run.
-
-## JK02_32S decoder
-The repository now includes a read-only JK02_32S field decoder in `src/jk02_32s.py`, plus synthetic tests. Field mapping is attributed in `LICENSES/NOTICE.md`. Neither decoder tests nor live frame validation have been performed.
-
-## Venus OS 3.85 compatibility probe
-The clean test target reports Python 3.12.15, dbus-python/GI/dbus-fast, BlueZ 5.72 and Victron velib_python available. Bleak is absent; the implementation will investigate direct BlueZ D-Bus transport. This is environment confirmation only, not a BLE connection or D-Bus behavior test.
+## Documentation
+- [AGENTS.md](AGENTS.md) — project rules.
+- [PROJECT_STATUS.md](PROJECT_STATUS.md) — current status and remaining work.
+- [CHANGELOG.md](CHANGELOG.md) — milestone history.
+- [BLE_DECODER_DESIGN.md](BLE_DECODER_DESIGN.md) — protocol and transport design.
+- [DECODER_SCAFFOLD.md](DECODER_SCAFFOLD.md) — decoder limitations.
+- [VENUS_OS_385_PROBE.md](VENUS_OS_385_PROBE.md) — environment probe.
