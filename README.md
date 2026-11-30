@@ -50,3 +50,6 @@ D-Bus review note: ProcessVersion reports `0.1d1`. The fixed service name is int
 
 
 BLE transport static review: write mode is selected based on the characteristic's advertised write capabilities. This remains unverified on hardware.
+
+
+BLE lifecycle static review: disconnect cleanup now tracks whether the connection was actually established before requesting Device1.Disconnect.
