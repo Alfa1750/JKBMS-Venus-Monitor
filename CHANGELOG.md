@@ -101,3 +101,8 @@
 ## 2026-11-30 — Decoder offset cross-check
 - Cross-checked the JK02_32S field offsets, enabled-cell bitmask and 32-cell layout against upstream syssi decoder source.
 - No decoder code changes; static source comparison only.
+
+
+## 2026-11-30 — BLE signal cleanup
+- Added explicit unsubscribe of the dbus-fast PropertiesChanged callback during transport session cleanup.
+- Confirmed the paired signal subscription/unsubscription API in dbus-fast documentation. Static only; no tests or runtime operations performed.
