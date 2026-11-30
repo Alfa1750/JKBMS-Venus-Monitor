@@ -85,3 +85,7 @@ Version 0.1.1 includes a correction to await the asynchronous BlueZ characterist
 > **Version 0.1.3 is frozen and must not be modified.** Keep this version as the known-working fallback. All further development starts at **0.1.4** or later.
 
 Known limitation of 0.1.3: the BLE connection repeatedly disconnects and reconnects, triggering repeated audible connection beeps from the JK-BMS. The BLE lifecycle/request handling will be investigated against the user's BTInfoScreen project; the cause is not yet confirmed.
+
+
+## v0.1.4 experiment
+Development branch `v0.1.4` removes recurring 0x96/0x97 polling after the initial request sequence, relying on JK-BMS notifications while retaining the existing telemetry watchdog/reconnect handling. This is an untested stability experiment; the frozen 0.1.3 fallback remains unchanged.
