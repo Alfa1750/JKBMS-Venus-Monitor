@@ -91,7 +91,7 @@ class BluezJKTransport:
             char_paths = [p for p, i in objects.items() if CHAR in i and
                           i[CHAR].get("UUID", Variant("s", "")).value.lower() == JK_CHAR]
             if service_paths and char_paths:
-                self.characteristic = await self._proxy(char_paths[0], CHAR)
+                self.characteristic_path = char_paths[0]\n                self.characteristic = await self._proxy(char_paths[0], CHAR)
                 flags = self.characteristic.get_flags()
                 if "notify" not in flags or not any(f in flags for f in ("write", "write-without-response")):
                     raise RuntimeError("JK characteristic lacks expected notify/write capabilities")
@@ -100,7 +100,9 @@ class BluezJKTransport:
         else:
             raise TimeoutError("JK GATT service/characteristic discovery timed out")
 
-        self.characteristic.on_properties_changed(self._properties_changed)
+        char_obj = self.bus.get_proxy_object(BLUEZ, self.characteristic_path, await self.bus.introspect(BLUEZ, self.characteristic_path))
+        properties = char_obj.get_interface(PROPERTIES)
+        properties.on_properties_changed(self._properties_changed)
         await self.characteristic.call_start_notify()
         # Requests are restricted by the builder; avoid overlapping writes.
         await self.characteristic.call_write_value(list(build_read_request(0x96)), {})
