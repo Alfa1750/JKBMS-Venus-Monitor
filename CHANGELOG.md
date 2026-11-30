@@ -185,3 +185,9 @@
 - Found that the setup script did not enable SetupHelper's standard install/uninstall prompt mechanism.
 - Updated setup to set `standardPromptAndActions='yes'` before sourcing IncludeHelpers, matching upstream genericSetupScript.
 - Static correction only; not executed.
+
+
+## 2026-11-30 — Controlled test Pi handoff
+- Static-review pass and SetupHelper package skeleton are considered sufficient to begin the first controlled installation attempt on the designated clean Venus OS 3.85 test Pi.
+- Remaining validation is now test-target work: package installation, configuration, BLE telemetry, D-Bus service registration and values, systemcalc/regulation behavior, service lifecycle, and uninstall/config preservation.
+- No installation, test, service start, build or device operation has been performed. Explicit user approval remains required.
