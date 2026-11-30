@@ -179,3 +179,9 @@
 ## 2026-11-30 — SetupHelper file-install action correction
 - Static review found that `setup` called `INSTALL_SERVICES` without `INSTALL_FILES`.
 - Added `INSTALL_FILES` to the SetupHelper endScript action list. Static readback verified; no install or runtime operation performed.
+
+
+## 2026-11-30 — SetupHelper standard prompt/lifecycle correction
+- Found that the setup script did not enable SetupHelper's standard install/uninstall prompt mechanism.
+- Updated setup to set `standardPromptAndActions='yes'` before sourcing IncludeHelpers, matching upstream genericSetupScript.
+- Static correction only; not executed.
