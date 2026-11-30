@@ -54,11 +54,11 @@ Monitoring only: do not implement or publish CCL/DCL, CVL, DVCC control, or othe
 6. Validate actual systemcalc/DVCC/regulation behavior.
 
 ## Current status
-- Docs foundation and research records committed.
-- BT Info Screen source/configuration inspected; external syssi decoder identified as source.
-- Upstream C++ source, header, constants, test fixture and license inspected at a preliminary level. Apache-2.0.
-- No application code or installation created.
-- No device work performed.
+- BT Info Screen config and migration-plan inspected; syssi decoder source identified.
+- Upstream frame assembly, checksum, JK02_32S offset handling and selected decoded fields reviewed.
+- Reference dbus-serialbattery BLE transport uses Bleak, but its dependency is not assumed to be available or easy to install on Venus OS. No stack-reset behavior will be adopted.
+- BLE_DECODER_DESIGN.md records findings and the unresolved transport compatibility decision.
+- No application code or installation created. No device work performed.
 
 ## Next step
-Inspect the upstream source in greater detail, isolate the read-only JK02_32S frame decoder and determine the BLE transport/dependency strategy without installing anything on the Pi.
+Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dependency), then implement/test the read-only decoder using adapted upstream captured frames before the service layer.
