@@ -47,3 +47,6 @@ Application lifecycle note: a terminal exception escaping the BLE worker now req
 
 
 D-Bus review note: ProcessVersion reports `0.1d1`. The fixed service name is intended for a single monitor instance; DeviceInstance collisions and custom path consumption must be validated on the test Pi. TimeToGo remains unavailable (-1).
+
+
+BLE transport static review: write mode is selected based on the characteristic's advertised write capabilities. This remains unverified on hardware.
