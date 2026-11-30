@@ -119,10 +119,13 @@ class BluezJKTransport:
         await asyncio.sleep(0.25)
         await self.characteristic.call_write_value(list(build_read_request(0x97)), {})
 
-    def _properties_changed(self, interface, changed, invalidated):
-        if interface != CHAR or "Value" not in changed:
+    def _properties_changed(self, changed, invalidated):
+        # PropertiesChanged is emitted by org.freedesktop.DBus.Properties;
+        # the changed dictionary contains characteristic properties.
+        if "Value" not in changed:
             return
-        value = bytes(changed["Value"].value)
+        raw_value = changed["Value"]
+        value = bytes(raw_value.value if isinstance(raw_value, Variant) else raw_value)
         for frame in self.assembler.feed(value):
             try:
                 measurement = decode_jk02_32s(frame)
