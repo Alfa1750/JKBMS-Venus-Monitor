@@ -29,3 +29,9 @@
 - Added synthetic tests for basic value extraction and frame-type rejection; not run.
 - Added package initializer and attribution/license reference for upstream protocol mapping.
 - Live/captured frame verification, transport, D-Bus and install package still outstanding.
+
+## 2026-11-30 — Venus OS 3.85 compatibility probe results
+- User-provided probe confirms Python 3.12.15, dbus-python, GI, dbus-fast, BlueZ 5.72/controller central role, Victron velib_python and system D-Bus socket.
+- Bleak is not installed; project will avoid assuming it and investigate direct BlueZ D-Bus access.
+- Probe command `head -30` encountered a BusyBox syntax error, with no impact on other results.
+- GATT, D-Bus service registration and systemcalc behavior remain unverified.
