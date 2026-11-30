@@ -82,3 +82,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Transport session cleanup now explicitly unsubscribes its PropertiesChanged callback before notification/device/bus teardown, making cleanup intent explicit and repeatable.
 - Commit verified by rereading src/bluez_transport.py. No tests or runtime operations performed.
 - Further static review remains necessary; no package is release-ready.
+
+
+## D-Bus initial-value safety review — 2026-11-30
+- Replaced None initial values for exported numeric D-Bus measurement paths with numeric defaults; optional temperature and cell-statistics values now map to 0.0 when unavailable. `/TimeToGo` starts at -1 (unknown).
+- This avoids relying on unsupported/uncertain D-Bus marshaling of Python None for numeric paths. Values are still marked not-connected until telemetry arrives.
+- Static code review and GitHub readback only; no tests or runtime verification.
