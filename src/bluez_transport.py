@@ -131,8 +131,7 @@ class BluezJKTransport:
             self.last_valid_frame = asyncio.get_running_loop().time()
             self.on_measurements(measurement)
 
-    async def close(self):
-        self._closed = True
+    async def _disconnect_session(self):
         if self.characteristic is not None:
             try:
                 await self.characteristic.call_stop_notify()
@@ -147,15 +146,27 @@ class BluezJKTransport:
         if self.bus:
             self.bus.disconnect()
             self.bus = None
+        self.characteristic = None
+        self.device_path = None
+        self.assembler.reset()
+
+    async def close(self):
+        self._closed = True
+        await self._disconnect_session()
 
     async def run(self):
-        try:
-            await self.connect()
-            while not self._closed:
-                await asyncio.sleep(5)
-                # Re-issue only allowlisted read requests to request fresh data.
-                await self.characteristic.call_write_value(list(build_read_request(0x96)), {})
-                await asyncio.sleep(0.25)
-                await self.characteristic.call_write_value(list(build_read_request(0x97)), {})
-        finally:
-            await self.close()
+        while not self._closed:
+            try:
+                await self.connect()
+                while not self._closed:
+                    await asyncio.sleep(5)
+                    await self.characteristic.call_write_value(list(build_read_request(0x96)), {})
+                    await asyncio.sleep(0.25)
+                    await self.characteristic.call_write_value(list(build_read_request(0x97)), {})
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                await self._disconnect_session()
+                if not self._closed:
+                    await asyncio.sleep(5)
+        await self._disconnect_session()
