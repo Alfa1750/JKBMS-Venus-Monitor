@@ -208,3 +208,8 @@
 ## 2026-11-30 — Patch version 0.1.1
 - Bumped package metadata and D-Bus ProcessVersion to 0.1.1 for the targeted BLE property-getter fix, allowing the installed SetupHelper package to recognize an update.
 - Update installation and live BLE validation remain pending.
+
+
+## 2026-11-30 — Diagnostic patch 0.1.2
+- Added exception logging in the BLE reconnect loop so the underlying connection/discovery/transport exception is recorded instead of silently swallowed. This should distinguish the cause from secondary D-Bus reader EOFError warnings during cleanup.
+- Bumped package and D-Bus ProcessVersion to 0.1.2. Static GitHub changes only; not tested or installed.
