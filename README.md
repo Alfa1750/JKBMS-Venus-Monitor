@@ -95,10 +95,6 @@ Development branch `v0.1.4` removes recurring 0x96/0x97 polling after the initia
 The user reports a positive initial test: JK-BMS connection beeps stopped and telemetry continued updating, including visible changes after connecting a charger. No reconnects were observed during these observations. This supports the reduced-polling experiment but is not yet a long-duration test.
 
 
-## Planned next version — v0.1.5
-Planned items: improve voltage/current numeric presentation precision (avoid floating-point artifacts) and investigate/publish individual cell voltage data so they can be shown in Venus OS detail view. No implementation yet; v0.1.4 remains unchanged and v0.1.3 remains frozen.
-
-
 ## v0.1.5 — prepared update
 - Voltage/current display formatting: 2 decimals; power: whole watts. This is display formatting only, not a change to raw measurement values.
 - Individual cells and aggregate paths published in the `/Voltages/CellN` format, with count, sum, min, max and difference paths.
