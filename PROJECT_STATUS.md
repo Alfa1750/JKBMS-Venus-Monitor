@@ -97,8 +97,8 @@ Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dep
 ## Corrected implementation inventory (2026-11-30)
 - Frame assembler, JK02_32S decoder, and restricted read-request builder are present under `src/`, with synthetic test files under `tests/`.
 - These tests are not executed. They do not prove BLE operation or decoder accuracy against a captured live frame.
-- Direct BlueZ D-Bus transport is the preferred design candidate following the user-provided Venus OS probe, but remains unimplemented/unverified.
-- Remaining work: implement transport, application/service lifecycle, D-Bus measurement-only battery service, configuration, SetupHelper installer/uninstaller, static review, and documentation. No installation, build, test run, or device operation has been performed.
+- Direct BlueZ D-Bus transport scaffold is implemented in `src/bluez_transport.py`; it remains unverified and is not yet a production-ready reconnect loop. Device/service/characteristic selection was tightened to scope to the configured device and matching JK service.
+- Remaining work: finish transport lifecycle and protocol freshness, application/service lifecycle, D-Bus measurement-only battery service, configuration hardening, SetupHelper installer/uninstaller, static review, and documentation. No installation, build, test run, or device operation has been performed.
 
 
 ## BLE transport scaffold (not validated)
@@ -106,3 +106,9 @@ Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dep
 - Added minimal configuration loader and entry-point scaffold in `src/config.py` and `src/main.py`.
 - This is an incomplete scaffold: notification callback/proxy behavior, GATT discovery timing, device addressing, permissions and all runtime behavior are unverified. The entry point currently logs measurements only; no Victron D-Bus publishing is wired.
 - No tests, builds, installations, service starts or device operations were run.
+
+
+## Transport review progress (2026-11-30)
+- Static review found and corrected the discovery selection to avoid choosing a matching characteristic from another BLE device or unrelated service; the configured peripheral and JK service path are now used for scoping.
+- Added a valid-frame freshness timestamp in the transport callback.
+- This is still only static code review. No tests or runtime operations have been performed. The BLE transport scaffold is not yet suitable for installation.
