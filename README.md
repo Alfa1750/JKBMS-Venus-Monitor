@@ -20,3 +20,6 @@ SetupHelper-compatible installation/uninstall package is intended. SetupHelper i
 See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AGENTS.md](AGENTS.md).
 ## Decoder and BLE design
 See [BLE_DECODER_DESIGN.md](BLE_DECODER_DESIGN.md) for protocol frame handling, data scope, transport research and testing approach. The BLE runtime choice is not yet verified.
+
+## Test target
+A clean test Raspberry Pi running Venus OS 3.85 is available for compatibility checks. See [VENUS_OS_385_PROBE.md](VENUS_OS_385_PROBE.md) for a read-only environment probe; no installation or live BLE test is initiated automatically.
