@@ -77,3 +77,11 @@ The static-review pass is considered sufficient for an initial controlled instal
 Current development package version: **0.1.3**. This project uses its own version sequence.
 
 Version 0.1.1 includes a correction to await the asynchronous BlueZ characteristic flags getter. Version 0.1.2 adds explicit logging of BLE transport exceptions to expose the underlying reconnect failure. Version 0.1.3 fixes the D-Bus byte-array argument type used for BLE read requests.
+
+
+## Confirmed functional milestone — v0.1.3 (2026-11-30)
+**v0.1.3 is the confirmed functional fallback baseline.** The user tested it on Venus OS: it connects to the JK-BMS, receives live telemetry and appears as a battery on the Venus OS display.
+
+> **Version 0.1.3 is frozen and must not be modified.** Keep this version as the known-working fallback. All further development starts at **0.1.4** or later.
+
+Known limitation of 0.1.3: the BLE connection repeatedly disconnects and reconnects, triggering repeated audible connection beeps from the JK-BMS. The BLE lifecycle/request handling will be investigated against the user's BTInfoScreen project; the cause is not yet confirmed.
