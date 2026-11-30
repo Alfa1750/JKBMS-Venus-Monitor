@@ -18,3 +18,5 @@ Monitoring only: no CCL/DCL, CVL, DVCC or other charge-control signals. Actual s
 SetupHelper-compatible installation/uninstall package is intended. SetupHelper itself will not be vendored.
 
 See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AGENTS.md](AGENTS.md).
+## Decoder and BLE design
+See [BLE_DECODER_DESIGN.md](BLE_DECODER_DESIGN.md) for protocol frame handling, data scope, transport research and testing approach. The BLE runtime choice is not yet verified.
