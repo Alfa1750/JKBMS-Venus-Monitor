@@ -191,3 +191,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Static code review identified `self.characteristic.get_flags()` as a property getter call without `await`; changed it to `await self.characteristic.get_flags()`.
 - The service process was observed running (`python3 -m src.main`), supervised, with its log process. The MAC-address wait was passed; the config contained a valid address.
 - Corrective GitHub commit is static code only. It has not yet been installed or runtime-verified on the test Pi.
+
+
+## Patch release — 0.1.1 — 2026-11-30
+- Bumped package and D-Bus ProcessVersion to 0.1.1 so SetupHelper can offer the corrective update.
+- Includes the awaited BlueZ characteristic flags getter correction.
+- Test-Pi update and live BLE telemetry remain pending.
