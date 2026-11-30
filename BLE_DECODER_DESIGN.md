@@ -47,3 +47,8 @@ From upstream `decode_jk02_cell_info_`:
 
 ## Current conclusion
 Decoder adaptation is technically well-scoped. The main unresolved decision is BLE transport/runtime compatibility on Venus OS, not the JK protocol itself. Do not start installation or live device testing without explicit authorization.
+
+## Request frame structure review
+- Reviewed the upstream command-frame structure: 20 bytes, preamble, register/address at byte 4, length at byte 5, payload bytes 6–18, checksum at byte 19.
+- Corrected the local read-request builder to emit zero-length, zero-payload read requests for the allowlisted 0x96/0x97 registers. Synthetic tests updated; not executed.
+- The ACK timing, BLE connection flow and request acceptance remain unverified on hardware.
