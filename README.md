@@ -89,3 +89,7 @@ Known limitation of 0.1.3: the BLE connection repeatedly disconnects and reconne
 
 ## v0.1.4 experiment
 Development branch `v0.1.4` removes recurring 0x96/0x97 polling after the initial request sequence, relying on JK-BMS notifications while retaining the existing telemetry watchdog/reconnect handling. This is an untested stability experiment; the frozen 0.1.3 fallback remains unchanged.
+
+
+## v0.1.4 — initial live test result (2026-11-30)
+The user reports a positive initial test: JK-BMS connection beeps stopped and telemetry continued updating, including visible changes after connecting a charger. No reconnects were observed during these observations. This supports the reduced-polling experiment but is not yet a long-duration test.
