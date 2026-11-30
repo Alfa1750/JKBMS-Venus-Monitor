@@ -1,0 +1,4 @@
+#!/bin/sh
+exec 2>&1
+cd /data/JKBMS-Venus-Monitor || exit 1
+exec python3 -m src.main
