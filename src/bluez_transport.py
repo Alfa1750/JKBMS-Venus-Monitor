@@ -97,7 +97,7 @@ class BluezJKTransport:
                              p.startswith(self.device_path + "/") and
                              str(self._unwrap(i[SERVICE].get("UUID", ""))).lower() == JK_SERVICE]
             char_paths = [p for p, i in objects.items() if CHAR in i and
-                          p.startswith(self.device_path + "/") and
+                          any(p.startswith(service_path + "/") for service_path in service_paths) and
                           str(self._unwrap(i[CHAR].get("UUID", ""))).lower() == JK_CHAR]
             if service_paths and char_paths:
                 self.characteristic_path = char_paths[0]
