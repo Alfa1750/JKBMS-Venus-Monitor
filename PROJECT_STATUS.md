@@ -75,3 +75,10 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Rechecked the JK02_32S decoder's offsets against the upstream syssi implementation, including the 32-cell slot count, enabled-cell bitmask at 54+16, and the doubled later-field offset (32 bytes).
 - The current decoder's core offsets for the published voltage/current/capacity/temperature fields align with the inspected upstream mapping. This remains source comparison only; the synthetic tests and live data have not been executed.
 - BLE transport remains the next static-review focus; package work is not yet release-ready.
+
+
+## BLE signal subscription cleanup — 2026-11-30
+- Static API research confirmed dbus-fast proxy interfaces support paired `on_properties_changed` and `off_properties_changed` callbacks.
+- Transport session cleanup now explicitly unsubscribes its PropertiesChanged callback before notification/device/bus teardown, making cleanup intent explicit and repeatable.
+- Commit verified by rereading src/bluez_transport.py. No tests or runtime operations performed.
+- Further static review remains necessary; no package is release-ready.
