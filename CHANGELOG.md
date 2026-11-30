@@ -23,3 +23,9 @@
 - Added transport-independent 300-byte JK frame validation and notification assembly.
 - Added synthetic tests for validation, fragmentation, noise, multiple frames and invalid-frame resynchronization. Tests not executed.
 - Clearly marked scaffold as synthetic; captured JK-BMS fixtures and field decoding remain outstanding.
+
+## 2026-11-30 — JK02_32S field decoder scaffold
+- Added a read-only Python decoder for the core JK02_32S monitoring fields and cell statistics.
+- Added synthetic tests for basic value extraction and frame-type rejection; not run.
+- Added package initializer and attribution/license reference for upstream protocol mapping.
+- Live/captured frame verification, transport, D-Bus and install package still outstanding.
