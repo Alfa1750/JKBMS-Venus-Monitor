@@ -1,9 +1,10 @@
 # Changelog
 
-## 2026-11-30 — BT Info Screen source examination
-- Inspected saved BT Info Screen configuration.yaml and migration-plan document from the user's Library.
-- Verified configuration uses syssi/esphome-jk-bms external component jk_bms_ble with protocol JK02_32S and throttle 5s.
-- Verified configured monitoring fields include voltage, current, power, SOC, cell-voltage statistics, four cell voltage fields, MOSFET temperature and temperature sensor 1.
-- Migration-plan confirms the decoder is external to BT Info Screen's own component ZIP and must be inspected/ported separately; do not assume a native decoder has already been migrated.
-- Next: inspect upstream decoder, protocol/frame code, tests and license before choosing a port strategy.
-- No code port, install, or hardware test performed.
+## 2026-11-30 — BT Info Screen and upstream JK decoder inspection
+- Inspected saved BT Info Screen configuration and migration-plan files.
+- Confirmed BT Info Screen uses syssi/esphome-jk-bms, component jk_bms_ble, protocol JK02_32S, throttle 5s; its decoder is external rather than already migrated into the project's own component ZIP.
+- Inspected upstream jk_bms_ble C++ source/header, protocol constants, JK02_32S captured frame/test and LICENSE.
+- Upstream license identified as Apache-2.0. A derivative port must retain required license/notice and modification markings.
+- Decoder implementation is C++ and ESPHome-specific; port/adaptation and BLE transport remain separate technical tasks.
+- Scope remains read-only monitoring; exclude protocol write/command functionality.
+- No implementation, installation or hardware test performed.
