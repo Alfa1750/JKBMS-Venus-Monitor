@@ -139,3 +139,8 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 ## BLE cleanup state review — 2026-11-30
 - Added explicit session-connected tracking so cleanup only attempts Device1.Disconnect after a successful Connect call; state resets during cleanup.
 - Commit reread from GitHub. No tests or runtime operations performed.
+
+
+## BLE periodic-write follow-up — 2026-11-30
+- Found a follow-up omission during reread: initial requests used the negotiated write mode, but periodic polling still passed empty options.
+- Periodic 0x96/0x97 writes now also use the negotiated options. Commit readback verified. No testing or device operation performed.
