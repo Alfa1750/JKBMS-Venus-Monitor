@@ -94,3 +94,8 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Removed unused imports and made the fixed service-name identity explicit as a class attribute.
 - ProductId metadata set to a nonzero project-specific placeholder (still requires validation against Victron conventions on the test Pi before release).
 - Static code review/readback only; no tests or runtime operations performed.
+
+
+## BLE connection timeout safeguard — 2026-11-30
+- Wrapped initial transport connection/discovery in a 60-second asyncio timeout so the reconnect loop is not held indefinitely by connection setup.
+- Static code change and GitHub readback only; not executed.
