@@ -56,12 +56,12 @@ class FrameAssembler:
             if len(self._buffer) < self.frame_length:
                 break
             candidate = bytes(self._buffer[:self.frame_length])
-            del self._buffer[:self.frame_length]
             try:
                 validate_frame(candidate)
             except FrameError:
-                # Drop one byte and resynchronize rather than losing subsequent data.
+                # Retain bytes after dropping one; search again for the preamble.
                 del self._buffer[:1]
                 continue
+            del self._buffer[:self.frame_length]
             frames.append(candidate)
         return frames
