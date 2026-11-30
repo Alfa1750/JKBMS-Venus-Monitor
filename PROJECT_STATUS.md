@@ -154,3 +154,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 ## Canonical consumed-Ah path correction — 2026-11-30
 - Victron battery-service reference documents `/ConsumedAmphours`; the scaffold previously used noncanonical `/ConsumedAh`.
 - Corrected the published path and update mapping to `/ConsumedAmphours`. Static GitHub readback verified. Runtime consumer behavior remains untested.
+
+
+## Further D-Bus review — 2026-11-30
+- Standard battery monitor path `/ConsumedAmphours` was corrected earlier.
+- `/DeviceInstance` remains configurable but currently defaults to 0; official D-Bus conventions make the instance a uniqueness identifier. Do not select or claim a conflict-free instance until the test target's services are inspected.
+- `/TimeToGo` remains a sentinel (-1), and custom `/System/...` cell statistics are not confirmed as consumed by the GUI. These are explicitly deferred validation items.
