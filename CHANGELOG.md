@@ -45,3 +45,9 @@
 - Reviewed the upstream command-frame structure: 20 bytes, preamble, register/address at byte 4, length at byte 5, payload bytes 6–18, checksum at byte 19.
 - Corrected the local read-request builder to emit zero-length, zero-payload read requests for the allowlisted 0x96/0x97 registers. Synthetic tests updated; not executed.
 - The ACK timing, BLE connection flow and request acceptance remain unverified on hardware.
+
+
+## 2026-11-30 — Direct BlueZ transport scaffold
+- Added isolated `dbus-fast`/BlueZ GATT transport candidate and minimal configuration/entry-point scaffolding.
+- Transport writes are restricted through the request builder to 0x96 and 0x97 read requests.
+- Runtime verification, D-Bus service integration, installer and tests remain outstanding; no test/build/install/device activity was performed.
