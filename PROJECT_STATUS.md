@@ -144,3 +144,8 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 ## BLE periodic-write follow-up — 2026-11-30
 - Found a follow-up omission during reread: initial requests used the negotiated write mode, but periodic polling still passed empty options.
 - Periodic 0x96/0x97 writes now also use the negotiated options. Commit readback verified. No testing or device operation performed.
+
+
+## Setup service configuration wait — 2026-11-30
+- Service run script creates the configuration template if absent, then waits in 15-second intervals for a syntactically MAC-shaped address instead of exiting into a runit restart loop.
+- Static readback verified. This is only a shell-level gate; full JSON validation still occurs in Python and remains untested.
