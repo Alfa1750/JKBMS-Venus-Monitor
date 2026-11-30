@@ -68,3 +68,7 @@ SetupHelper install note: the setup script now explicitly requests both `INSTALL
 
 
 SetupHelper note: the setup script uses SetupHelper's standard install/uninstall prompt and lifecycle mechanism (`standardPromptAndActions='yes'`). This has been checked against upstream guidance but remains unexecuted on Venus OS.
+
+
+## Controlled test Pi handoff (2026-11-30)
+The static-review pass is considered sufficient for an initial controlled installation attempt on the designated clean Venus OS 3.85 test Pi. This is not a release or runtime-validation claim. BLE, D-Bus, systemcalc/regulation behavior, service lifecycle and uninstall/config preservation remain to be verified. No installation or device operation has been performed; explicit user approval is required.
