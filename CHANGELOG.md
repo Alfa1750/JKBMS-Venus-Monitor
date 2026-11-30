@@ -68,3 +68,8 @@
 - Added a VeDbusService-based battery monitor publishing basic identity and measurement paths only, excluding battery regulation/control paths.
 - Integrated decoded BLE measurements into the D-Bus service via GLib scheduling.
 - Static code only; no tests, builds, installations or live Pi checks performed.
+
+
+## 2026-11-30 — BlueZ callback correction
+- Corrected the PropertiesChanged callback argument handling in the transport scaffold to process characteristic Value updates.
+- Static code review only; transport behavior remains unverified.
