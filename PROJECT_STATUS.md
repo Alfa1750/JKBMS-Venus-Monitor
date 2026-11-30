@@ -63,3 +63,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Verified the explicit register() call was restored as an executable line after a formatting error in the first correction commit; reread the updated file from GitHub.
 - Current D-Bus registration uses register=False in constructor and explicit register() after all paths are added.
 - Still strictly static; no tests or runtime operations.
+
+
+## Adapter-scoped BLE discovery — 2026-11-30
+- Static review found that peripheral matching used the configured MAC but did not constrain the object path to the configured adapter. This could select a device object belonging to another adapter.
+- Discovery now filters the matching device path to the configured `/org/bluez/hciN/` subtree and refuses to start discovery when the selected adapter is not powered.
+- GitHub change committed and file reread; no tests or runtime operations performed.
