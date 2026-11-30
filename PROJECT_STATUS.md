@@ -87,3 +87,8 @@ Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dep
 - Added `src/jk_requests.py` with an allowlist-only builder for protocol requests 0x96 and 0x97; unsupported command values are rejected.
 - Added synthetic request-frame tests. They have not been executed.
 - BLE transport implementation is still pending; request framing is isolated from transport.
+
+## Request frame structure review
+- Reviewed the upstream command-frame structure: 20 bytes, preamble, register/address at byte 4, length at byte 5, payload bytes 6–18, checksum at byte 19.
+- Corrected the local read-request builder to emit zero-length, zero-payload read requests for the allowlisted 0x96/0x97 registers. Synthetic tests updated; not executed.
+- The ACK timing, BLE connection flow and request acceptance remain unverified on hardware.
