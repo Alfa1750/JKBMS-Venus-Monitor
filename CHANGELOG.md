@@ -51,3 +51,9 @@
 - Added isolated `dbus-fast`/BlueZ GATT transport candidate and minimal configuration/entry-point scaffolding.
 - Transport writes are restricted through the request builder to 0x96 and 0x97 read requests.
 - Runtime verification, D-Bus service integration, installer and tests remain outstanding; no test/build/install/device activity was performed.
+
+
+## 2026-11-30 — BLE transport static review follow-up
+- Scoped discovered JK characteristic to the configured peripheral and matching service path to reduce risk of binding to another device's GATT objects.
+- Added last-valid-frame timestamp tracking.
+- These are static-review corrections only; tests and live BLE remain unperformed.
