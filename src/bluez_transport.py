@@ -1,0 +1,148 @@
+"""Direct BlueZ D-Bus GATT transport candidate for JK02_32S.
+
+This module is intentionally isolated and has not been runtime-tested on Venus OS.
+Only allowlisted JK read requests are written to the GATT characteristic.
+"""
+from __future__ import annotations
+
+import asyncio
+from typing import Callable
+
+from dbus_fast import BusType
+from dbus_fast.aio import MessageBus
+from dbus_fast import Variant
+
+from .jk_frame import FrameAssembler
+from .jk02_32s import decode_jk02_32s
+from .jk_requests import build_read_request
+
+BLUEZ = "org.bluez"
+OM = "org.freedesktop.DBus.ObjectManager"
+PROPERTIES = "org.freedesktop.DBus.Properties"
+ADAPTER = "org.bluez.Adapter1"
+DEVICE = "org.bluez.Device1"
+SERVICE = "org.bluez.GattService1"
+CHAR = "org.bluez.GattCharacteristic1"
+JK_SERVICE = "0000ffe0-0000-1000-8000-00805f9b34fb"
+JK_CHAR = "0000ffe1-0000-1000-8000-00805f9b34fb"
+
+
+class BluezJKTransport:
+    def __init__(self, address: str, on_measurements: Callable, adapter: str = "hci0"):
+        self.address = address.upper()
+        self.adapter = adapter
+        self.on_measurements = on_measurements
+        self.bus = None
+        self.device_path = None
+        self.characteristic = None
+        self.assembler = FrameAssembler()
+        self._closed = False
+        self._notify_handler = None
+
+    async def _proxy(self, path, interface):
+        introspection = await self.bus.introspect(BLUEZ, path)
+        obj = self.bus.get_proxy_object(BLUEZ, path, introspection)
+        return obj.get_interface(interface)
+
+    async def _managed_objects(self):
+        root = await self._proxy("/", OM)
+        return await root.call_get_managed_objects()
+
+    async def _find_device(self, objects):
+        target = self.address.replace(":", "_")
+        for path, interfaces in objects.items():
+            props = interfaces.get(DEVICE)
+            if props and str(props.get("Address", Variant("s", "")).value).upper() == self.address:
+                return path
+        return f"/org/bluez/{self.adapter}/dev_{target}"
+
+    async def _property(self, path, interface, name):
+        props = await self._proxy(path, PROPERTIES)
+        return await props.call_get(interface, name)
+
+    async def connect(self):
+        self.bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
+        objects = await self._managed_objects()
+        adapter_path = f"/org/bluez/{self.adapter}"
+        adapter = await self._proxy(adapter_path, ADAPTER)
+        await adapter.call_start_discovery()
+        try:
+            # Discovery is bounded; polling only ObjectManager state.
+            for _ in range(30):
+                objects = await self._managed_objects()
+                self.device_path = await self._find_device(objects)
+                if self.device_path in objects:
+                    break
+                await asyncio.sleep(1)
+            else:
+                raise TimeoutError("JK peripheral not found during discovery")
+        finally:
+            try:
+                await adapter.call_stop_discovery()
+            except Exception:
+                pass
+
+        device = await self._proxy(self.device_path, DEVICE)
+        await device.call_connect()
+        for _ in range(30):
+            objects = await self._managed_objects()
+            service_paths = [p for p, i in objects.items() if SERVICE in i and
+                             i[SERVICE].get("UUID", Variant("s", "")).value.lower() == JK_SERVICE]
+            char_paths = [p for p, i in objects.items() if CHAR in i and
+                          i[CHAR].get("UUID", Variant("s", "")).value.lower() == JK_CHAR]
+            if service_paths and char_paths:
+                self.characteristic = await self._proxy(char_paths[0], CHAR)
+                flags = self.characteristic.get_flags()
+                if "notify" not in flags or not any(f in flags for f in ("write", "write-without-response")):
+                    raise RuntimeError("JK characteristic lacks expected notify/write capabilities")
+                break
+            await asyncio.sleep(1)
+        else:
+            raise TimeoutError("JK GATT service/characteristic discovery timed out")
+
+        self.characteristic.on_properties_changed(self._properties_changed)
+        await self.characteristic.call_start_notify()
+        # Requests are restricted by the builder; avoid overlapping writes.
+        await self.characteristic.call_write_value(list(build_read_request(0x96)), {})
+        await asyncio.sleep(0.25)
+        await self.characteristic.call_write_value(list(build_read_request(0x97)), {})
+
+    def _properties_changed(self, interface, changed, invalidated):
+        if interface != CHAR or "Value" not in changed:
+            return
+        value = bytes(changed["Value"].value)
+        for frame in self.assembler.feed(value):
+            try:
+                measurement = decode_jk02_32s(frame)
+            except ValueError:
+                continue
+            self.on_measurements(measurement)
+
+    async def close(self):
+        self._closed = True
+        if self.characteristic is not None:
+            try:
+                await self.characteristic.call_stop_notify()
+            except Exception:
+                pass
+        if self.device_path and self.bus:
+            try:
+                device = await self._proxy(self.device_path, DEVICE)
+                await device.call_disconnect()
+            except Exception:
+                pass
+        if self.bus:
+            self.bus.disconnect()
+            self.bus = None
+
+    async def run(self):
+        try:
+            await self.connect()
+            while not self._closed:
+                await asyncio.sleep(5)
+                # Re-issue only allowlisted read requests to request fresh data.
+                await self.characteristic.call_write_value(list(build_read_request(0x96)), {})
+                await asyncio.sleep(0.25)
+                await self.characteristic.call_write_value(list(build_read_request(0x97)), {})
+        finally:
+            await self.close()
