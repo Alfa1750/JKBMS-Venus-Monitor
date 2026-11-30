@@ -1,0 +1,27 @@
+# Project rules — JK-BMS Venus Monitor
+
+## Purpose
+Create a small, standalone Venus OS application that reads a JK-BMS over Bluetooth LE and publishes monitoring data as a Victron D-Bus battery service.
+
+## Safety and scope
+- Development and testing must initially be limited to the designated test Raspberry Pi.
+- Never alter the camper's production Raspberry Pi without the user's explicit approval.
+- Never start installations, builds, flashes, services, background processes, or make changes to equipment without explicit user approval.
+- Do not publish charger-control or BMS-control functionality: no charge/discharge current limits (CCL/DCL), voltage limits (CVL), DVCC control, or other control signals.
+- Verify the service's behavior on the target Venus OS version before claiming it cannot influence regulation.
+
+## Technical direction
+- JK-BMS BLE is the data source.
+- Investigate and reuse the proven BLE approach/decoder from the user's BTInfoScreen project only after inspecting its actual code.
+- Prefer a compact Python implementation.
+- Use Victron's velib_python / VeDbusService as the initial D-Bus implementation reference.
+- Study dbus-serialbattery only as a reference for relevant D-Bus conventions and paths; it is not the codebase or dependency.
+- Keep the first version limited to one JK-BMS and essential monitoring values.
+- No MQTT, Node-RED dependency, multi-BMS support, broad BMS compatibility framework, or elaborate configuration/UI in the initial scope.
+
+## Workflow
+- Before changes, inspect the repository, branch, and current contents and read applicable project documentation.
+- Keep PROJECT_STATUS.md and CHANGELOG.md up to date as work progresses.
+- Make bounded changes and explain what was changed.
+- After every GitHub change/commit, verify the commit and reread the changed files.
+- Do not switch to a different workflow/tooling environment if the direct GitHub connection is unavailable; report the limitation.
