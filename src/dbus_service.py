@@ -42,7 +42,8 @@ class JKDbusService:
             ("/System/CellVoltageDeviation", None),
         ):
             self.service.add_path(path, value)
-        # Explicit registration after paths are added; VeDbusService defaults to auto-register.\n        self.service.register()
+        # Explicit registration after paths are added; VeDbusService defaults to auto-register.
+        self.service.register()
 
     def update(self, measurements):
         def apply():
