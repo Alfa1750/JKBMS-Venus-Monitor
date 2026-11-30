@@ -249,8 +249,3 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - The user-observed results support the hypothesis that stopping recurring 0x96/0x97 polling after initial requests improves session stability. Cause is still not proven conclusively.
 - No additional test, installation, service operation or device action was performed by the assistant as part of documenting this report.
 
-
-## Planned v0.1.5 — display precision and individual cell voltages
-- User observed floating-point artifacts / excessive decimal digits in displayed voltage and current (example current display: 9.883000000000001). Planned presentation fix: publish appropriately rounded display values (tentatively voltage and current to 2 decimal places), without changing raw decoder values or internal calculations.
-- User also confirmed that Venus OS detail view shows lowest and highest cell voltage but does not show individual cell voltages. Planned investigation: trace individual cell values from JK frame decoder through the D-Bus service and identify the correct supported D-Bus paths needed for their visibility in the detail view.
-- These are planning notes for v0.1.5; no implementation or tests yet. Keep v0.1.4 and frozen v0.1.3 unchanged.
