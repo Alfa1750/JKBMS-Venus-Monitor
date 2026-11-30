@@ -124,7 +124,7 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 
 
 ## D-Bus metadata review — 2026-11-30
-- `/Mgmt/ProcessVersion` previously reported `development` despite package metadata; changed it to `0.1d1` for consistency.
+- `/Mgmt/ProcessVersion` previously reported `development` despite package metadata; changed it to `0.1.0` for consistency.
 - Static review notes: fixed bus name means a single instance of this service; `/DeviceInstance` remains operator-configurable and potential collisions with other battery services must be checked on target.
 - `/TimeToGo` remains a placeholder (-1), and custom `/System` cell-statistics paths have not been verified against Venus GUI consumers.
 - Disconnected state is flagged, but measurements retain last values. This is intentionally not treated as fresh data; UI interpretation remains target validation item.
@@ -179,3 +179,7 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - This is a test-install handoff, not a release claim. BLE connection, live decoding, D-Bus registration, systemcalc/regulation effects, service lifecycle and uninstall/config preservation are still unverified.
 - Next validation sequence: install through SetupHelper; inspect package/service installation; configure the JK-BMS MAC; start/observe the service; confirm BLE telemetry; inspect D-Bus identity and values; observe systemcalc and charge-control behavior; then test stop/uninstall and config preservation.
 - No test, installation, service start, build or device operation has been performed. The user must explicitly authorize the test Pi operation.
+
+
+## Version baseline — 2026-11-30
+- This repository starts its own version sequence at 0.1.0. Legacy development suffixes from earlier project contexts are not used.
