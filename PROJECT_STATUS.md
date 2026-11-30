@@ -36,3 +36,10 @@ Test Pi runs Venus OS 3.85, Python 3.12.15, BlueZ 5.72. dbus-python, GI, dbus_fa
 
 ## Previous work inventory
 See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and VENUS_OS_385_PROBE.md retain protocol and environment research.
+
+
+## Static review pass — 2026-11-30
+- Corrected the PropertiesChanged callback to accept the signal's interface-name argument and filter to GattCharacteristic1 Value changes.
+- Disconnect-session cleanup now notifies the D-Bus service; a telemetry freshness watchdog (20 seconds) triggers reconnect when valid telemetry stops, including the initial waiting period.
+- Config validation now checks MAC syntax, adapter naming, non-negative integer instance and non-empty device name.
+- These are code-only static changes; no tests, build, install or device activity was performed. API/runtime behavior is still unverified.
