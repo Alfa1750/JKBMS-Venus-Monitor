@@ -62,3 +62,6 @@ Service configuration behavior: the run script creates a config template if abse
 
 
 D-Bus static review: consumed amp-hours now uses Victron's documented `/ConsumedAmphours` path. Runtime compatibility remains unverified.
+
+
+SetupHelper install note: the setup script now explicitly requests both `INSTALL_FILES` and `INSTALL_SERVICES`. This is a static correction; package installation and service lifecycle are not yet tested.
