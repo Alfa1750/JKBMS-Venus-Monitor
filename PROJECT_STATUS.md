@@ -92,3 +92,10 @@ Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dep
 - Reviewed the upstream command-frame structure: 20 bytes, preamble, register/address at byte 4, length at byte 5, payload bytes 6–18, checksum at byte 19.
 - Corrected the local read-request builder to emit zero-length, zero-payload read requests for the allowlisted 0x96/0x97 registers. Synthetic tests updated; not executed.
 - The ACK timing, BLE connection flow and request acceptance remain unverified on hardware.
+
+
+## Corrected implementation inventory (2026-11-30)
+- Frame assembler, JK02_32S decoder, and restricted read-request builder are present under `src/`, with synthetic test files under `tests/`.
+- These tests are not executed. They do not prove BLE operation or decoder accuracy against a captured live frame.
+- Direct BlueZ D-Bus transport is the preferred design candidate following the user-provided Venus OS probe, but remains unimplemented/unverified.
+- Remaining work: implement transport, application/service lifecycle, D-Bus measurement-only battery service, configuration, SetupHelper installer/uninstaller, static review, and documentation. No installation, build, test run, or device operation has been performed.
