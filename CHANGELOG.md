@@ -18,3 +18,8 @@
 ## 2026-11-30 — Venus OS 3.85 test target prepared
 - User reports a freshly installed clean test Pi running Venus OS 3.85.
 - Added a read-only diagnostic probe document to establish Python, Bluetooth/BlueZ and Victron D-Bus library availability. No installs or device actions performed.
+
+## 2026-11-30 — Decoder framing scaffold
+- Added transport-independent 300-byte JK frame validation and notification assembly.
+- Added synthetic tests for validation, fragmentation, noise, multiple frames and invalid-frame resynchronization. Tests not executed.
+- Clearly marked scaffold as synthetic; captured JK-BMS fixtures and field decoding remain outstanding.
