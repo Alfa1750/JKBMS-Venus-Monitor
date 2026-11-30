@@ -153,3 +153,8 @@
 ## 2026-11-30 — BLE cleanup state tracking
 - Transport cleanup now tracks whether Device1.Connect succeeded and avoids issuing disconnect calls for unconnected sessions.
 - Static review change; runtime unverified.
+
+
+## 2026-11-30 — BLE polling write-mode follow-up
+- Periodic polling requests now use the same negotiated write mode as initial requests.
+- Static code correction; no runtime validation.
