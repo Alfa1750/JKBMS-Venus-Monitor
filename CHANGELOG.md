@@ -168,3 +168,9 @@
 ## 2026-11-30 — Canonical battery consumed-Ah path
 - Corrected D-Bus consumed amp-hours path from `/ConsumedAh` to Victron's documented `/ConsumedAmphours`.
 - Static-only change; no test or runtime validation.
+
+
+## 2026-11-30 — Further D-Bus review
+- `/DeviceInstance` default 0 is retained as provisional only; uniqueness must be checked on the target.
+- TimeToGo remains unavailable and custom cell-stat paths are not validated.
+- No runtime operations performed.
