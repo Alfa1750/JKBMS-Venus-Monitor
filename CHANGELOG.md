@@ -106,3 +106,8 @@
 ## 2026-11-30 — BLE signal cleanup
 - Added explicit unsubscribe of the dbus-fast PropertiesChanged callback during transport session cleanup.
 - Confirmed the paired signal subscription/unsubscription API in dbus-fast documentation. Static only; no tests or runtime operations performed.
+
+
+## 2026-11-30 — D-Bus numeric initial values
+- Replaced None initial values for numeric D-Bus measurement paths with safe numeric defaults and an unknown TimeToGo sentinel.
+- Optional decoded temperature/cell-statistics values are normalized to numeric defaults when absent. Static review only; runtime behavior remains unverified.
