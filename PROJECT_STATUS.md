@@ -208,4 +208,4 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 ## BLE write marshalling failure — 2026-11-30
 - User-provided v0.1.2 test-Pi log pinpointed a `TypeError: can't concat list to bytearray` in dbus-fast marshalling when `call_write_value` received `list(build_read_request(...))`.
 - The request builder already returns `bytes`; transport calls now pass those bytes directly for initial and periodic 0x96/0x97 writes, rather than converting them to a Python list.
-- Corrective patch version 0.1.3 committed/readback pending. No tests, builds, installations, restarts or device operations performed by the assistant.
+- Corrective patch version 0.1.3 committed and readback verified. No tests, builds, installations, restarts or device operations performed by the assistant.
