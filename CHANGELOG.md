@@ -91,3 +91,8 @@
 ## 2026-11-30 — D-Bus registration correction
 - Corrected `VeDbusService` construction to disable auto-registration and register explicitly after adding paths, based on the upstream API source.
 - Static code correction only; no runtime validation performed.
+
+
+## 2026-11-30 — BLE adapter scoping
+- Scoped the configured JK peripheral match to the selected BlueZ adapter object path and added a powered-state guard.
+- Static review correction only; no tests or runtime operations performed.
