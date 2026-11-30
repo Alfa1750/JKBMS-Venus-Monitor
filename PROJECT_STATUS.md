@@ -51,3 +51,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - The decoded JKMeasurements structure includes fields not yet published (cell count/indexes, individual cells, temperature 1/2, balancing, SOH and cycles). Scope prioritization for release is still needed.
 - SetupHelper packaging was re-reviewed against upstream PackageDevelopmentGuidelines v6+; package scripts need helper sourcing and explicit install/uninstall lifecycle handling. Do not copy/vend SetupHelper itself.
 - No test/build/install/device operations were performed.
+
+
+## D-Bus registration correction — 2026-11-30
+- Static inspection of the official velib_python `VeDbusService` constructor showed it auto-registers when `register` is omitted/None. The scaffold's explicit later register() could therefore duplicate registration.
+- Changed construction to `register=False`, followed by explicit registration after path creation.
+- Verified against upstream velib_python source; this is a source-level correction, not runtime verification.
