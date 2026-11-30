@@ -69,3 +69,9 @@ Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dep
 - Added `src/jk_frame.py`: independent frame assembler and structural/checksum validation for 300-byte JK frames; handles fragmented notifications, noise, multiple frames and candidate resynchronization.
 - Added synthetic unit-test cases in `tests/test_jk_frame.py`. They are authored but have not been run; synthetic frames are not captured BMS data.
 - Field decoding, BLE transport, D-Bus service and installer are still not implemented. No device action.
+
+## JK02_32S field-decoder milestone
+- Added `src/jk02_32s.py` for read-only extraction of voltage/current/power, SOC, capacity, temperature, cell voltages/min/max/delta/indexes, balancing current/status, cycle count and SOH.
+- Added synthetic decoder tests; tests remain unexecuted by design. These synthetic tests do not validate against a real captured frame.
+- Added source-package initializer and attribution notice for field-layout adaptation from syssi/esphome-jk-bms (Apache-2.0).
+- Runtime transport and D-Bus/SetupHelper integration remain unresolved pending the Venus OS 3.85 environment probe.
