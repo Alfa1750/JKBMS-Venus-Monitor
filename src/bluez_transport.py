@@ -115,6 +115,7 @@ class BluezJKTransport:
         properties = char_obj.get_interface(PROPERTIES)
         properties.on_properties_changed(self._properties_changed)
         await self.characteristic.call_start_notify()
+        self.last_valid_frame = asyncio.get_running_loop().time()
         # Requests are restricted by the builder; avoid overlapping writes.
         await self.characteristic.call_write_value(list(build_read_request(0x96)), {})
         await asyncio.sleep(0.25)
