@@ -38,3 +38,6 @@ The code is a development scaffold, not an installable release. Tests are synthe
 
 ## SetupHelper package work (pre-release)
 Initial package files have been added (`version`, `gitHubInfo`, `setup`, `services/`, and `config.example.json`). This is still a development package, not ready for installation: SetupHelper automatic install behavior, service placement/path, config editing workflow and runtime compatibility must be verified before use. The service will create an empty-address config template on first launch and stop; the MAC must be configured before it can connect.
+
+
+SetupHelper pre-release note: the setup script now explicitly invokes the documented `INSTALL_SERVICES` action after sourcing IncludeHelpers. This remains untested on Venus OS; do not install until package/service path and runtime lifecycle have been reviewed.
