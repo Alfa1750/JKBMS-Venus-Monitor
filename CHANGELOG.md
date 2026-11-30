@@ -8,3 +8,9 @@
 - Decoder implementation is C++ and ESPHome-specific; port/adaptation and BLE transport remain separate technical tasks.
 - Scope remains read-only monitoring; exclude protocol write/command functionality.
 - No implementation, installation or hardware test performed.
+
+## 2026-11-30 — BLE decoder design and transport research
+- Reviewed upstream JK02_32S frame assembly, preamble, 300-byte frame handling, additive checksum, message-type dispatch and offset scheme.
+- Identified read-only data fields to prioritize and write/control functionality to exclude.
+- Inspected dbus-serialbattery BLE transport reference: it uses Bleak; dependency availability on Venus OS remains unverified. Stack-reset behavior is explicitly excluded.
+- Added BLE_DECODER_DESIGN.md. No implementation or live device test.
