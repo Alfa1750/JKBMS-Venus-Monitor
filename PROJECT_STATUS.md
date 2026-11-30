@@ -69,3 +69,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Static review found that peripheral matching used the configured MAC but did not constrain the object path to the configured adapter. This could select a device object belonging to another adapter.
 - Discovery now filters the matching device path to the configured `/org/bluez/hciN/` subtree and refuses to start discovery when the selected adapter is not powered.
 - GitHub change committed and file reread; no tests or runtime operations performed.
+
+
+## Decoder mapping cross-check — 2026-11-30
+- Rechecked the JK02_32S decoder's offsets against the upstream syssi implementation, including the 32-cell slot count, enabled-cell bitmask at 54+16, and the doubled later-field offset (32 bytes).
+- The current decoder's core offsets for the published voltage/current/capacity/temperature fields align with the inspected upstream mapping. This remains source comparison only; the synthetic tests and live data have not been executed.
+- BLE transport remains the next static-review focus; package work is not yet release-ready.
