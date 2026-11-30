@@ -46,7 +46,7 @@ SetupHelper pre-release note: the setup script now explicitly invokes the docume
 Application lifecycle note: a terminal exception escaping the BLE worker now requests GLib main-loop termination. This is a static code correction and has not been runtime-tested.
 
 
-D-Bus review note: ProcessVersion reports `0.1d1`. The fixed service name is intended for a single monitor instance; DeviceInstance collisions and custom path consumption must be validated on the test Pi. TimeToGo remains unavailable (-1).
+D-Bus review note: ProcessVersion reports `0.1.0`. The fixed service name is intended for a single monitor instance; DeviceInstance collisions and custom path consumption must be validated on the test Pi. TimeToGo remains unavailable (-1).
 
 
 BLE transport static review: write mode is selected based on the characteristic's advertised write capabilities. This remains unverified on hardware.
@@ -72,3 +72,6 @@ SetupHelper note: the setup script uses SetupHelper's standard install/uninstall
 
 ## Controlled test Pi handoff (2026-11-30)
 The static-review pass is considered sufficient for an initial controlled installation attempt on the designated clean Venus OS 3.85 test Pi. This is not a release or runtime-validation claim. BLE, D-Bus, systemcalc/regulation behavior, service lifecycle and uninstall/config preservation remain to be verified. No installation or device operation has been performed; explicit user approval is required.
+
+
+Current development package version: **0.1.0**. This project uses its own version sequence.
