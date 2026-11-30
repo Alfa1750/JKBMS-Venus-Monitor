@@ -37,10 +37,11 @@ Use Victron velib_python / VeDbusService and a Victron battery-service example a
 - Installing or repairing JkMonitor/dbus-serialbattery as the project basis
 
 ## Research findings (2026-11-30)
-- SetupHelper package convention checked against upstream PackageDevelopmentGuidelines and the user's prior SetupHelper v9.7 reference. A package needs version, executable setup, gitHubInfo and a services directory. Do not vendor SetupHelper itself.
-- Our prior VantourerDisplayBridge setup script is a useful project-local reference for preflight checks, guarded install failure behavior and service installation via endScript.
-- Victron's dbus-systemcalc-py dummybattery example and velib_python/VeDbusService are identified as promising existing D-Bus starting points. Use existing Victron software rather than inventing the D-Bus implementation.
-- BTInfoScreen source could not be found in the user's currently accessible GitHub repositories (VantourerDisplayBridge and VictronDisplay7 were checked as available projects). Its BLE implementation must be located or inspected from a source the user makes available before claiming code reuse.
+- SetupHelper's current package-development guidance (updated for v6) confirms the package structure: version, executable setup script, gitHubInfo and services directory; installer must source IncludeHelpers and end through helper functions. Do not vendor SetupHelper itself.
+- The package installer must support uninstall/restore and should not perform slow operations inline. The exact service-directory installation pattern is being checked against SetupHelper helpers.
+- Victron's dbus-systemcalc-py dummybattery example is a direct reference for the basic battery-service path set and uses DbusDummyService. Existing Victron code should be reused instead of recreating D-Bus plumbing.
+- Candidate JK decoder repository schweizp/jkbms_ble is GPL-3.0 and uses bluepy plus MQTT in its existing application. It is Raspberry Pi-oriented but its current code is not a suitable direct drop-in: MQTT and the bluepy dependency are coupled to its implementation. Do not copy/adapt GPL code into this project without an explicit licensing decision.
+- BTInfoScreen source could not be found in the user's currently accessible GitHub repositories. Its BLE implementation must be located or inspected from a source the user makes available before claiming code reuse.
 - aiobmsble is a potential external BLE library, but the prior JkMonitor experiment encountered pip/native build dependency problems (dbus-fast metadata/build). Avoid a pip-based installation dependency until its Venus OS compatibility is verified.
 
 ## Research and milestones
@@ -54,11 +55,11 @@ Use Victron velib_python / VeDbusService and a Victron battery-service example a
 8. Validate behavior regarding systemcalc/DVCC/charger regulation.
 
 ## Current status
-- Repository created and confirmed accessible via the direct GitHub connection.
-- Initial project scope and architecture agreed.
+- Repository and main branch verified before this work.
 - Documentation foundation committed.
+- Additional BLE source/license research completed; no safe, verified drop-in BLE implementation or dependency strategy selected yet.
 - No application code or installation has been created.
 - Previous JkMonitor installation experiment on the test Pi encountered packaging/dependency issues; do not continue repairing that package as part of this project.
 
 ## Next step
-Continue research into JK BLE code/library choices and a SetupHelper-compatible package dependency strategy before committing the first functional version.
+Resolve the BLE implementation/source choice and the Venus OS dependency strategy, then create the smallest complete, installable first version rather than an incomplete or misleading package.
