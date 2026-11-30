@@ -111,3 +111,8 @@
 ## 2026-11-30 — D-Bus numeric initial values
 - Replaced None initial values for numeric D-Bus measurement paths with safe numeric defaults and an unknown TimeToGo sentinel.
 - Optional decoded temperature/cell-statistics values are normalized to numeric defaults when absent. Static review only; runtime behavior remains unverified.
+
+
+## 2026-11-30 — D-Bus metadata cleanup
+- Removed unused imports, made the service-name identity explicit and set a project-specific nonzero ProductId placeholder pending target validation.
+- Static review only; no tests or runtime validation.
