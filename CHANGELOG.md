@@ -7,5 +7,6 @@
 - dbus-serialbattery is reference-only, not a dependency or project base.
 - Explicitly excluded charger-control signals and DVCC-related control functionality from the initial scope.
 - Reviewed SetupHelper package conventions and the project's prior v9.7 installer reference.
-- Identified unresolved source/dependency items: BTInfoScreen source is not in the currently accessible GitHub repositories; aiobmsble pip dependency compatibility needs investigation due prior native build trouble.
+- Reviewed schweizp/jkbms_ble as a candidate source: GPL-3.0 and tightly coupled to bluepy/MQTT in its current implementation; not adopted.
+- Unresolved: BTInfoScreen source is not in the currently accessible GitHub repositories; BLE library/dependency compatibility with Venus OS remains unverified.
 - No application implementation or device installation performed.
