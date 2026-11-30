@@ -57,3 +57,8 @@
 - Scoped discovered JK characteristic to the configured peripheral and matching service path to reduce risk of binding to another device's GATT objects.
 - Added last-valid-frame timestamp tracking.
 - These are static-review corrections only; tests and live BLE remain unperformed.
+
+
+## 2026-11-30 — BLE lifecycle scaffold
+- Added a reconnect-loop structure and session cleanup to the BlueZ transport candidate.
+- Static code only; D-Bus signal compatibility, BLE behavior, test results and device validation remain unverified.
