@@ -62,3 +62,5 @@ Monitoring only: do not implement or publish CCL/DCL, CVL, DVCC control, or othe
 
 ## Next step
 Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dependency), then implement/test the read-only decoder using adapted upstream captured frames before the service layer.
+- User reports a clean test Raspberry Pi running Venus OS 3.85 is now prepared. This allows targeted compatibility diagnostics; still no commands will be run remotely or installations performed by the assistant.
+- Added VENUS_OS_385_PROBE.md with read-only checks for OS/Python modules/BlueZ adapter and Victron velib_python.
