@@ -91,7 +91,8 @@ class BluezJKTransport:
             char_paths = [p for p, i in objects.items() if CHAR in i and
                           i[CHAR].get("UUID", Variant("s", "")).value.lower() == JK_CHAR]
             if service_paths and char_paths:
-                self.characteristic_path = char_paths[0]\n                self.characteristic = await self._proxy(char_paths[0], CHAR)
+                self.characteristic_path = char_paths[0]
+                self.characteristic = await self._proxy(char_paths[0], CHAR)
                 flags = self.characteristic.get_flags()
                 if "notify" not in flags or not any(f in flags for f in ("write", "write-without-response")):
                     raise RuntimeError("JK characteristic lacks expected notify/write capabilities")
