@@ -123,3 +123,8 @@ Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dep
 - Added `src/dbus_service.py` using the target's Victron velib_python `VeDbusService` pattern and GLib scheduling. Paths are limited to identity/management, connection state and measurement/monitoring values (SOC, capacity, consumed Ah, voltage/current/power, temperature and cell statistics); no charge/discharge voltage/current limit, DVCC or control paths are published.
 - Integrated D-Bus updates with the BLE transport callback in `src/main.py`, using a separate BLE worker thread and GLib main loop.
 - This is unvalidated scaffold code. Service naming, API compatibility, update threading, D-Bus permissions and systemcalc interaction need test-Pi validation. No tests/build/install/device activity performed.
+
+
+## Static review correction (2026-11-30)
+- Corrected the dbus-fast PropertiesChanged handler signature in `src/bluez_transport.py`: the callback now receives the changed-properties dictionary and invalidated list, and unwraps the Value property safely.
+- Static review continues to reveal integration risks, so this is not yet a release candidate. No test/build/installation or Pi activity.
