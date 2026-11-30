@@ -111,7 +111,7 @@ class BluezJKTransport:
             if service_paths and char_paths:
                 self.characteristic_path = char_paths[0]
                 self.characteristic = await self._proxy(char_paths[0], CHAR)
-                flags = self.characteristic.get_flags()
+                flags = await self.characteristic.get_flags()
                 if "notify" not in flags or not any(f in flags for f in ("write", "write-without-response")):
                     raise RuntimeError("JK characteristic lacks expected notify/write capabilities")
                 # BlueZ WriteValue requires command mode when only no-response writes are supported.
