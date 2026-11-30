@@ -96,3 +96,8 @@
 ## 2026-11-30 — BLE adapter scoping
 - Scoped the configured JK peripheral match to the selected BlueZ adapter object path and added a powered-state guard.
 - Static review correction only; no tests or runtime operations performed.
+
+
+## 2026-11-30 — Decoder offset cross-check
+- Cross-checked the JK02_32S field offsets, enabled-cell bitmask and 32-cell layout against upstream syssi decoder source.
+- No decoder code changes; static source comparison only.
