@@ -74,6 +74,6 @@ SetupHelper note: the setup script uses SetupHelper's standard install/uninstall
 The static-review pass is considered sufficient for an initial controlled installation attempt on the designated clean Venus OS 3.85 test Pi. This is not a release or runtime-validation claim. BLE, D-Bus, systemcalc/regulation behavior, service lifecycle and uninstall/config preservation remain to be verified. No installation or device operation has been performed; explicit user approval is required.
 
 
-Current development package version: **0.1.1**. This project uses its own version sequence.
+Current development package version: **0.1.2**. This project uses its own version sequence.
 
-Version 0.1.1 includes a correction to await the asynchronous BlueZ characteristic flags getter, prompted by the first test-Pi startup log.
+Version 0.1.1 includes a correction to await the asynchronous BlueZ characteristic flags getter. Version 0.1.2 adds explicit logging of BLE transport exceptions to expose the underlying reconnect failure.
