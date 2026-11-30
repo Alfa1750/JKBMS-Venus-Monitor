@@ -133,3 +133,8 @@
 - Verified SetupHelper's documented service installation action against upstream CommonResources and ServiceResources.
 - Setup script now calls `endScript INSTALL_SERVICES` after IncludeHelpers.
 - No installation or runtime operation performed.
+
+
+## 2026-11-30 — Main loop termination fix
+- Fixed terminal BLE worker exception handling so the GLib main loop exits instead of remaining idle indefinitely.
+- Static code review only; runtime unverified.
