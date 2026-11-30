@@ -239,3 +239,10 @@
 - Proposed v0.1.4 experiment: isolate and reduce/stop recurring requests after telemetry starts, while retaining the frozen 0.1.3 fallback and avoiding unrelated changes in the first test.
 - Secondary research item: verify BlueZ GATT characteristic selection, since protocol documentation describes separate write and notify handles even where UUIDs match.
 - Research/documentation only; no code or device operations.
+
+## 2026-11-30 — v0.1.4 reduced polling experiment
+- Created branch `v0.1.4` from the frozen `main` baseline (v0.1.3).
+- Removed recurring 0x96/0x97 writes from the healthy-session loop. Initial read requests remain; subsequent telemetry is expected through notifications.
+- Retained watchdog timeout and reconnect handling to limit the scope of the experiment.
+- Updated package and D-Bus ProcessVersion metadata to 0.1.4.
+- Static code change only; no tests, build, install, service start or device operation performed.
