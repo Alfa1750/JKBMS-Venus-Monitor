@@ -1,25 +1,43 @@
-"""Application entry point placeholder pending the D-Bus service integration."""
+"""Standalone JK monitor entry point."""
 from __future__ import annotations
 import asyncio
 import logging
+import threading
+from gi.repository import GLib
+
 from .config import load_config
 from .bluez_transport import BluezJKTransport
+from .dbus_service import JKDbusService
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("jk-bms-monitor")
 
 
-async def main():
+def main():
     config = load_config()
     if not config["address"]:
         raise RuntimeError("Set the JK-BMS Bluetooth MAC address in the configuration file.")
-    # Temporary sink: D-Bus publishing is deliberately not yet wired.
+    dbus_service = JKDbusService(instance=config.get("instance", 0), name=config.get("device_name", "JK-BMS Monitor"))
+
     def received(data):
-        log.info("Received valid JK frame: SOC=%s voltage=%s current=%s",
-                 data.soc, data.voltage, data.current)
-    transport = BluezJKTransport(config["address"], received, config["adapter"])
-    await transport.run()
+        dbus_service.update(data)
+
+    def transport_worker():
+        async def run():
+            transport = BluezJKTransport(config["address"], received, config["adapter"])
+            try:
+                await transport.run()
+            finally:
+                dbus_service.set_disconnected()
+        try:
+            asyncio.run(run())
+        except Exception:
+            log.exception("BLE transport terminated")
+
+    thread = threading.Thread(target=transport_worker, name="jk-ble", daemon=True)
+    thread.start()
+    GLib.MainLoop().run()
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
