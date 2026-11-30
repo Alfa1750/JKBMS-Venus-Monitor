@@ -187,9 +187,9 @@ class BluezJKTransport:
                     await asyncio.sleep(5)
                     if self.last_valid_frame is not None and asyncio.get_running_loop().time() - self.last_valid_frame > 20:
                         raise TimeoutError("No valid JK telemetry frame received for 20 seconds")
-                    await self.characteristic.call_write_value(list(build_read_request(0x96)), {})
+                    await self.characteristic.call_write_value(list(build_read_request(0x96)), self.write_options)
                     await asyncio.sleep(0.25)
-                    await self.characteristic.call_write_value(list(build_read_request(0x97)), {})
+                    await self.characteristic.call_write_value(list(build_read_request(0x97)), self.write_options)
             except asyncio.CancelledError:
                 raise
             except Exception:
