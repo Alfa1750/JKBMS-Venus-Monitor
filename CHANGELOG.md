@@ -246,3 +246,10 @@
 - Retained watchdog timeout and reconnect handling to limit the scope of the experiment.
 - Updated package and D-Bus ProcessVersion metadata to 0.1.4.
 - Static code change only; no tests, build, install, service start or device operation performed.
+
+
+## 2026-11-30 — v0.1.4 first live stability confirmation
+- User reports the JK-BMS connection beeps have stopped.
+- Live telemetry continues to update; connecting a charger produces immediate visible changes, including small charging-current variations.
+- User reports confidence that the BLE connection stays up continuously, with no observed reconnects during the test.
+- Positive initial real-world validation of the reduced recurring-polling experiment. Long-duration endurance remains to be established.
