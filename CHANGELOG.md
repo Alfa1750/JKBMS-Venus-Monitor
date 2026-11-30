@@ -86,3 +86,8 @@
 - Identified D-Bus service-name/instance collision handling, initial None-path compatibility and incomplete measurement publication as release review items.
 - Rechecked SetupHelper v6+ package guidelines; packaging requires helper-based install/uninstall lifecycle rather than copying the helper framework.
 - No runtime validation performed.
+
+
+## 2026-11-30 — D-Bus registration correction
+- Corrected `VeDbusService` construction to disable auto-registration and register explicitly after adding paths, based on the upstream API source.
+- Static code correction only; no runtime validation performed.
