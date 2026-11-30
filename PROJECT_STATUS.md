@@ -4,71 +4,61 @@
 Build a lightweight standalone JK-BMS monitor for Venus OS. Read the JK-BMS over Bluetooth LE and expose its measurement data through a Victron D-Bus battery service so it is visible as a battery monitor.
 
 ## Explicit safety boundary
-This is intended as a monitoring service, not a BMS control service. Do not implement or publish CCL/DCL, CVL, DVCC control, or other charge-control signals. The exact effect of the service on systemcalc and charger regulation must be validated on the test Pi and the target Venus OS version before making any safety claim.
+Monitoring only: do not implement or publish CCL/DCL, CVL, DVCC control, or other charge-control signals. The effect on systemcalc and charger regulation must be validated on the test Pi before claiming no regulatory influence.
 
-## Initial environment
-- Test Raspberry Pi with Venus OS only.
-- Production camper Pi excluded unless the user explicitly authorizes testing there.
-- JK-BMS, BLE.
+## Environment
+- Test Raspberry Pi only for initial testing.
+- Production camper Pi excluded without explicit approval.
+- JK-BMS via BLE.
 
-## Architecture direction
-1. JK-BMS BLE data reception and decoder.
-2. D-Bus battery-service registration and updates.
+## BT Info Screen source findings
+- Saved BT Info Screen configuration.yaml was inspected. It uses external ESPHome component `github://syssi/esphome-jk-bms@main`, `jk_bms_ble`, protocol `JK02_32S`, and `throttle: 5s`.
+- Its configured values include voltage, current, power, SOC, min/max/average cell voltage, cell delta, cell 1-4 voltage, MOSFET temperature and temperature sensor 1.
+- The migration-plan file confirms the decoder is external to BT Info Screen's own component ZIP; it must be inspected/ported separately. It is not already a native decoder in the BT Info Screen project.
 
-Use Victron velib_python / VeDbusService and a Victron battery-service example as the D-Bus reference. dbus-serialbattery is reference-only, not a dependency or project base.
+## Upstream decoder inspection
+- The upstream repository `syssi/esphome-jk-bms` was opened directly.
+- The JK component source files inspected include `jk_bms_ble.cpp`, `jk_bms_ble.h`, protocol constants and a JK02_32S frame/test pair.
+- The code includes BLE UUIDs 0xFFE0/0xFFE1, frame handling, command logic and decoding. The upstream test suite contains captured/faker frames and assertions for decoded values, providing a useful verification corpus.
+- Upstream license file is Apache License 2.0. Before incorporating derivative source, preserve license and notices and mark modified files appropriately.
+- The decoder is C++ and tied to ESPHome BLE/component APIs; it is not directly executable on Venus OS Python. We must port/adapt the protocol decoding logic and separately implement BLE transport in a Python-compatible way. Do not copy the whole ESPHome framework or command/control functions.
+- Limit the adaptation to read-only monitoring fields. Exclude all command-write/configuration functionality from this project.
 
-## BLE source findings: BT Info Screen
-- The BT Info Screen configuration.yaml saved in the user's Library was directly inspected.
-- It explicitly uses the external ESPHome component `github://syssi/esphome-jk-bms@main`, component `jk_bms_ble`.
-- Its JK configuration is `protocol_version: JK02_32S` and `throttle: 5s`.
-- The config exposes total voltage, current, power, SOC, min/max/average cell voltage, cell delta, cell 1-4 voltages, MOSFET temperature and temperature sensor 1.
-- The migration plan for BT Info Screen explicitly notes that the JK decoder is not in the project's own component ZIP: it comes from the external `jk_bms_ble` component and needs to be examined/ported separately; it should not be assumed to have already been ported into the ESP-IDF project.
-- Therefore BT Info Screen is an important verified reference, but it does not mean that a native Python BLE decoder already exists in that project. The upstream syssi decoder is the actual protocol implementation source used by the configuration.
-- The upstream syssi/esphome-jk-bms repository contains the component implementation and protocol/frame tests. Its license and exact relevant files must be checked before porting/adapting code into this Python/Venus OS project.
-- No decoder code has been ported yet.
+## Proposed minimal data/decoder scope
+- Parse JK02_32S BLE frames and validate frame structure/checksum/length according to inspected upstream logic.
+- Decode essential read-only values: total voltage, current, SOC, cell-voltage data, temperatures, and capacity data only if the supported packet format provides it reliably.
+- Handle incomplete/invalid frames and BLE disconnect/reconnect.
+- Use upstream captured test frames as decoder tests after adapting test fixtures appropriately and retaining attribution.
 
-## Initial data scope
-- Battery voltage, current and power
-- SOC
-- Temperature and useful cell-voltage data if reliably supported
-- Connection loss handling and reconnection
-- Startup/service behavior on Venus OS
+## D-Bus architecture
+- Use Victron velib_python / VeDbusService and the Victron dummybattery example as reference.
+- Expose only monitoring service paths, not control limits or DVCC signals.
 
-## Out of scope
-- Charger control and charge/discharge limits
-- CCL/DCL/CVL, DVCC control
-- MQTT and Node-RED dependency
-- Multi-BMS support and broad multi-brand framework
-- Elaborate UI/configuration
-- Installing or repairing JkMonitor/dbus-serialbattery as the project basis
+## SetupHelper
+- Installer package should have the expected package structure and use SetupHelper helper functions, not vendor SetupHelper itself.
+- Installation and uninstall behavior must be reviewed before creating an installable package.
 
-## SetupHelper research
-- Package-development guidance indicates package structure with version, executable setup, gitHubInfo and services; installer should use SetupHelper helper functions, not vendor SetupHelper itself.
-- Installation and uninstall handling must be designed and inspected before making an installer.
-
-## Victron D-Bus
-- Victron dbus-systemcalc-py dummybattery is the initial service-path reference.
-- Use existing Victron velib_python / VeDbusService conventions rather than recreating the D-Bus framework.
-
-## Other BLE library research
-- schweizp/jkbms_ble was reviewed but not adopted: GPL-3.0 and its current bluepy/MQTT coupling make it unsuitable as a drop-in for this project.
-- aiobmsble is not selected; the previous installation experiment had dependency/build complications.
+## Excluded
+- Charger control, CCL/DCL/CVL, DVCC.
+- MQTT/Node-RED dependency.
+- Multi-BMS or multi-brand framework in first version.
+- JkMonitor/dbus-serialbattery as project base.
+- Hardware installs/builds/flash/service changes without explicit approval.
 
 ## Research and milestones
-1. Inspect BT Info Screen's JK component usage and migration notes (done from saved source files).
-2. Inspect upstream syssi jk_bms_ble decoder, protocol frame handling, tests and license (in progress).
-3. Identify the smallest safe Python BLE transport/decoder implementation suitable for Venus OS.
-4. Define minimal D-Bus service and safety boundaries.
-5. Implement a minimal prototype.
-6. Test only on test Pi: BLE data, service visibility, values, reconnects and startup.
-7. Validate behavior regarding systemcalc/DVCC/charger regulation.
+1. Inspect upstream JK decoder, protocol frame handling, tests and license (source review underway/partly completed).
+2. Determine BLE transport approach compatible with Venus OS and its installed Python/system libraries.
+3. Port/adapt only read-only protocol decoder logic, with license notices.
+4. Implement minimal D-Bus service and SetupHelper package.
+5. Test on test Pi only: BLE, service visibility, values, reconnects and startup.
+6. Validate actual systemcalc/DVCC/regulation behavior.
 
 ## Current status
-- Documentation foundation and earlier research commits exist.
-- BT Info Screen configuration and migration-plan files from the user's Library were inspected.
-- Confirmed BT Info Screen uses syssi's external JK-BMS ESPHome component, protocol JK02_32S, throttled at 5s.
+- Docs foundation and research records committed.
+- BT Info Screen source/configuration inspected; external syssi decoder identified as source.
+- Upstream C++ source, header, constants, test fixture and license inspected at a preliminary level. Apache-2.0.
 - No application code or installation created.
 - No device work performed.
 
 ## Next step
-Inspect the upstream jk_bms_ble decoder implementation, protocol frame structures, supported fields, tests and license, then determine a compact port/adaptation strategy.
+Inspect the upstream source in greater detail, isolate the read-only JK02_32S frame decoder and determine the BLE transport/dependency strategy without installing anything on the Pi.
