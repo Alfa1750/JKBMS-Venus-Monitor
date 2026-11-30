@@ -203,3 +203,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - User installed 0.1.1 and confirmed the awaited characteristic flags getter is present on the Pi. After restarting the supervised process and rebooting the test Pi, repeated `dbus_fast` message-reader EOFError warnings appeared during reconnect attempts. The original transport exception is currently swallowed by the reconnect loop, so these EOF errors do not establish the root cause.
 - Added explicit exception logging in the BLE reconnect loop as diagnostic patch 0.1.2. This is a GitHub code/documentation change only; no tests, build, install or device operation performed by the assistant.
 - Next runtime diagnostic requires the user to install 0.1.2 on the designated test Pi and inspect fresh log entries; no camper production Pi operation.
+
+
+## BLE write marshalling failure — 2026-11-30
+- User-provided v0.1.2 test-Pi log pinpointed a `TypeError: can't concat list to bytearray` in dbus-fast marshalling when `call_write_value` received `list(build_read_request(...))`.
+- The request builder already returns `bytes`; transport calls now pass those bytes directly for initial and periodic 0x96/0x97 writes, rather than converting them to a Python list.
+- Corrective patch version 0.1.3 committed/readback pending. No tests, builds, installations, restarts or device operations performed by the assistant.
