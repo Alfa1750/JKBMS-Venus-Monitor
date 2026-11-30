@@ -80,3 +80,9 @@
 - Added transport disconnect status propagation and a 20-second valid-telemetry watchdog that forces session reconnect.
 - Tightened configuration validation for MAC address, adapter, instance and display name.
 - Static code review only; runtime validation remains pending.
+
+
+## 2026-11-30 — D-Bus/package static review
+- Identified D-Bus service-name/instance collision handling, initial None-path compatibility and incomplete measurement publication as release review items.
+- Rechecked SetupHelper v6+ package guidelines; packaging requires helper-based install/uninstall lifecycle rather than copying the helper framework.
+- No runtime validation performed.
