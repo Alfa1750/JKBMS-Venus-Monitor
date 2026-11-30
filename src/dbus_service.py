@@ -17,7 +17,7 @@ class JKDbusService:
 
     def __init__(self, instance=0, name="JK-BMS Monitor"):
         DBusGMainLoop(set_as_default=True)
-        self.service = VeDbusService("com.victronenergy.battery.jkbmsmon")
+        self.service = VeDbusService("com.victronenergy.battery.jkbmsmon", register=False)
         for path, value in (
             ("/Mgmt/ProcessName", __file__),
             ("/Mgmt/ProcessVersion", "development"),
@@ -42,7 +42,7 @@ class JKDbusService:
             ("/System/CellVoltageDeviation", None),
         ):
             self.service.add_path(path, value)
-        self.service.register()
+        # Explicit registration after paths are added; VeDbusService defaults to auto-register.\n        self.service.register()
 
     def update(self, measurements):
         def apply():
