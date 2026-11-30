@@ -82,3 +82,8 @@ Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dep
 - Victron `velib_python` directory and system D-Bus socket are present.
 - The probe's BusyBox `head -30` command failed due to option syntax only; it did not affect other probe checks.
 - This confirms the baseline for a native BlueZ D-Bus transport and Victron D-Bus service without assuming Bleak or installing dependencies. GATT behavior, permission/service behavior and systemcalc/regulation effects remain unverified.
+
+## Restricted JK read-request milestone
+- Added `src/jk_requests.py` with an allowlist-only builder for protocol requests 0x96 and 0x97; unsupported command values are rejected.
+- Added synthetic request-frame tests. They have not been executed.
+- BLE transport implementation is still pending; request framing is isolated from transport.
