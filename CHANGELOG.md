@@ -203,3 +203,8 @@
 - Static inspection found characteristic flags accessed without awaiting the async getter. Corrected to `await self.characteristic.get_flags()`.
 - User-provided process listing confirmed the monitor Python process and runit supervision were active; the configured MAC-address wait had been passed.
 - Code correction committed; no further installation, restart, BLE operation or runtime validation has yet been performed.
+
+
+## 2026-11-30 — Patch version 0.1.1
+- Bumped package metadata and D-Bus ProcessVersion to 0.1.1 for the targeted BLE property-getter fix, allowing the installed SetupHelper package to recognize an update.
+- Update installation and live BLE validation remain pending.
