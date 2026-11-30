@@ -31,7 +31,8 @@ class BluezJKTransport:
     def __init__(self, address: str, on_measurements: Callable, adapter: str = "hci0", on_disconnect: Callable | None = None):
         self.address = address.upper()
         self.adapter = adapter
-        self.on_measurements = on_measurements\n        self.on_disconnect = on_disconnect
+        self.on_measurements = on_measurements
+        self.on_disconnect = on_disconnect
         self.bus = None
         self.device_path = None
         self.characteristic = None
