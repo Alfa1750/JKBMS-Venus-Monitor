@@ -26,8 +26,8 @@ def validate_frame(frame: bytes) -> bytes:
 class FrameAssembler:
     """Assemble complete frames from arbitrary BLE notification chunks."""
 
-    def __init__(self, frame_length: int = FRAME_LENGTH):
-        self.frame_length = frame_length
+    def __init__(self):
+        self.frame_length = FRAME_LENGTH
         self._buffer = bytearray()
 
     def reset(self) -> None:
