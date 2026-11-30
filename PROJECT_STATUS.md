@@ -57,3 +57,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Static inspection of the official velib_python `VeDbusService` constructor showed it auto-registers when `register` is omitted/None. The scaffold's explicit later register() could therefore duplicate registration.
 - Changed construction to `register=False`, followed by explicit registration after path creation.
 - Verified against upstream velib_python source; this is a source-level correction, not runtime verification.
+
+
+## Follow-up verification of D-Bus fix — 2026-11-30
+- Verified the explicit register() call was restored as an executable line after a formatting error in the first correction commit; reread the updated file from GitHub.
+- Current D-Bus registration uses register=False in constructor and explicit register() after all paths are added.
+- Still strictly static; no tests or runtime operations.
