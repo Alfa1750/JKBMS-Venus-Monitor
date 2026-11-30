@@ -1,21 +1,20 @@
 # JK-BMS Venus Monitor
 
-A small standalone application for Venus OS that reads a JK-BMS over Bluetooth LE and publishes monitoring data through a Victron D-Bus battery service.
+A lightweight standalone Venus OS monitor reading JK-BMS over BLE and publishing monitoring data through Victron D-Bus.
 
 ## Scope
-- One JK-BMS over BLE.
-- Minimal Python application.
-- Voltage, current, power, SOC and other reliable monitoring values.
-- Victron D-Bus battery service.
-- Test Raspberry Pi only for initial validation.
+- One JK-BMS, initial protocol target JK02_32S.
+- Read-only monitoring values.
+- Minimal Python application and Victron D-Bus battery service.
+- Test Pi only for initial validation.
 
 ## BLE reference
-BT Info Screen's saved configuration was inspected. It uses the external `syssi/esphome-jk-bms` ESPHome component, `jk_bms_ble`, protocol `JK02_32S`, throttled to 5 seconds. The BT Info Screen migration plan confirms the protocol decoder itself is external and has not been migrated into the project's own code. Upstream decoder inspection and license review are underway before any port.
+BT Info Screen uses the external `syssi/esphome-jk-bms` component, `jk_bms_ble`, protocol JK02_32S, throttled at 5s. The upstream component source and test frames are being used as protocol reference. Its Apache-2.0 license must be retained for derivative ported material. Its ESPHome C++ implementation is not directly usable on Venus OS; decoder adaptation and BLE transport work remain.
 
 ## Safety boundary
-Monitoring only: no charger-control functionality, CCL/DCL, CVL, DVCC control or other control signals. Actual behavior must be validated on the test system.
+Monitoring only: no CCL/DCL, CVL, DVCC or other charge-control signals. Actual system behavior must be validated on the test Pi.
 
-## Package approach
-The intended package is SetupHelper/PackageManager-compatible, with installation and uninstall handling. SetupHelper itself is not copied into this repository.
+## Installer
+SetupHelper-compatible installation/uninstall package is intended. SetupHelper itself will not be vendored.
 
 See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [AGENTS.md](AGENTS.md).
