@@ -75,3 +75,10 @@ Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dep
 - Added synthetic decoder tests; tests remain unexecuted by design. These synthetic tests do not validate against a real captured frame.
 - Added source-package initializer and attribution notice for field-layout adaptation from syssi/esphome-jk-bms (Apache-2.0).
 - Runtime transport and D-Bus/SetupHelper integration remain unresolved pending the Venus OS 3.85 environment probe.
+
+## Venus OS 3.85 compatibility probe results (user-provided)
+- Python 3.12.15 at /usr/bin/python3; modules `dbus`, `gi`, `dbus_fast`, and `asyncio` are available; `bleak` is absent.
+- BlueZ controller is present, powered and operating in central role; reported BlueZ version is 5.72.
+- Victron `velib_python` directory and system D-Bus socket are present.
+- The probe's BusyBox `head -30` command failed due to option syntax only; it did not affect other probe checks.
+- This confirms the baseline for a native BlueZ D-Bus transport and Victron D-Bus service without assuming Bleak or installing dependencies. GATT behavior, permission/service behavior and systemcalc/regulation effects remain unverified.
