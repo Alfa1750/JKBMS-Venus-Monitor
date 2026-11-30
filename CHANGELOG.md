@@ -143,3 +143,8 @@
 ## 2026-11-30 — D-Bus metadata consistency
 - D-Bus ProcessVersion now reports package version `0.1d1` instead of `development`.
 - Instance collision, custom path compatibility, and disconnect presentation remain unverified.
+
+
+## 2026-11-30 — BLE write mode compatibility
+- The BLE transport now uses BlueZ command-mode writes when the characteristic only advertises write-without-response; otherwise regular request-mode writes remain.
+- Static code change only, not runtime-validated.
