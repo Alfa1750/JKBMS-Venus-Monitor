@@ -59,3 +59,6 @@ BLE write-mode follow-up: periodic polling now uses the same capability-selected
 
 
 Service configuration behavior: the run script creates a config template if absent and waits for a MAC-shaped address before launching Python. Configure `/data/etc/jk-bms-venus-monitor.json` and restart the service. This gate has not been runtime-tested.
+
+
+D-Bus static review: consumed amp-hours now uses Victron's documented `/ConsumedAmphours` path. Runtime compatibility remains unverified.
