@@ -6,6 +6,7 @@ Only allowlisted JK read requests are written to the GATT characteristic.
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Callable
 
 from dbus_fast import BusType
@@ -25,6 +26,7 @@ SERVICE = "org.bluez.GattService1"
 CHAR = "org.bluez.GattCharacteristic1"
 JK_SERVICE = "0000ffe0-0000-1000-8000-00805f9b34fb"
 JK_CHAR = "0000ffe1-0000-1000-8000-00805f9b34fb"
+log = logging.getLogger(__name__)
 
 
 class BluezJKTransport:
@@ -193,6 +195,7 @@ class BluezJKTransport:
             except asyncio.CancelledError:
                 raise
             except Exception:
+                log.exception("BLE transport attempt failed; cleaning up and retrying")
                 await self._disconnect_session()
                 if not self._closed:
                     await asyncio.sleep(5)
