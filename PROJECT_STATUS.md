@@ -197,3 +197,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Bumped package and D-Bus ProcessVersion to 0.1.1 so SetupHelper can offer the corrective update.
 - Includes the awaited BlueZ characteristic flags getter correction.
 - Test-Pi update and live BLE telemetry remain pending.
+
+
+## Test-Pi runtime diagnostic finding — 2026-11-30
+- User installed 0.1.1 and confirmed the awaited characteristic flags getter is present on the Pi. After restarting the supervised process and rebooting the test Pi, repeated `dbus_fast` message-reader EOFError warnings appeared during reconnect attempts. The original transport exception is currently swallowed by the reconnect loop, so these EOF errors do not establish the root cause.
+- Added explicit exception logging in the BLE reconnect loop as diagnostic patch 0.1.2. This is a GitHub code/documentation change only; no tests, build, install or device operation performed by the assistant.
+- Next runtime diagnostic requires the user to install 0.1.2 on the designated test Pi and inspect fresh log entries; no camper production Pi operation.
