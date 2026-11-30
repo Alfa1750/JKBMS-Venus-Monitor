@@ -134,3 +134,8 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Static inspection found that the characteristic capability check accepted `write-without-response` alone, but requests were always sent using BlueZ's default write mode.
 - Transport now selects BlueZ `type=command` when the characteristic lacks regular `write` but supports `write-without-response`; otherwise it retains the default request mode.
 - Commit was reread. No runtime tests, BLE connection, build or device operation performed.
+
+
+## BLE cleanup state review — 2026-11-30
+- Added explicit session-connected tracking so cleanup only attempts Device1.Disconnect after a successful Connect call; state resets during cleanup.
+- Commit reread from GitHub. No tests or runtime operations performed.
