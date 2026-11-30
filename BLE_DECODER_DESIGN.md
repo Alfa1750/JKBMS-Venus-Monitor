@@ -52,3 +52,14 @@ Decoder adaptation is technically well-scoped. The main unresolved decision is B
 - Reviewed the upstream command-frame structure: 20 bytes, preamble, register/address at byte 4, length at byte 5, payload bytes 6–18, checksum at byte 19.
 - Corrected the local read-request builder to emit zero-length, zero-payload read requests for the allowlisted 0x96/0x97 registers. Synthetic tests updated; not executed.
 - The ACK timing, BLE connection flow and request acceptance remain unverified on hardware.
+
+
+## Venus OS transport architecture — implementation constraints
+- Environment probe supports Python `dbus_fast` and BlueZ 5.72, with no Bleak dependency. Direct BlueZ D-Bus is the preferred implementation candidate.
+- Transport should use BlueZ `org.bluez` ObjectManager and Adapter1 discovery, Device1 connection, GattService1/GattCharacteristic1 enumeration, and notifications/write operations. This is a design choice, not a confirmed live compatibility result.
+- Identify the JK peripheral by configurable MAC address rather than broad name-only selection; connection and service discovery must be bounded and retryable.
+- Locate service UUID `FFE0` and characteristic UUID `FFE1`; verify notification and write capability flags before use. UUID alone is not proof of correct device or operation.
+- Notifications must feed the existing frame assembler. Separate 20-byte ACKs and non-telemetry bytes from 300-byte telemetry frames; only valid telemetry frames may refresh the data freshness timer.
+- Send only the isolated read requests `0x96` and `0x97`, with a conservative interval and no concurrent writes. No configuration or protection-setting frames are permitted.
+- Transport lifecycle must cleanly stop notifications and disconnect on shutdown; reconnect attempts must not restart or reset BlueZ/rfkill/system services.
+- Transport and decoder code remain untested. No runtime, GATT or Pi test has been performed.
