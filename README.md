@@ -97,3 +97,9 @@ The user reports a positive initial test: JK-BMS connection beeps stopped and te
 
 ## Planned next version — v0.1.5
 Planned items: improve voltage/current numeric presentation precision (avoid floating-point artifacts) and investigate/publish individual cell voltage data so they can be shown in Venus OS detail view. No implementation yet; v0.1.4 remains unchanged and v0.1.3 remains frozen.
+
+
+## v0.1.5 — prepared update
+- Voltage/current display formatting: 2 decimals; power: whole watts. This is display formatting only, not a change to raw measurement values.
+- Individual cells and aggregate paths published in the `/Voltages/CellN` format, with count, sum, min, max and difference paths.
+- This code update is not yet runtime-verified or installed. v0.1.4 remains the positively observed stability baseline; v0.1.3 remains frozen as fallback.
