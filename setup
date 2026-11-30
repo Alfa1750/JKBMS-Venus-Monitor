@@ -1,0 +1,4 @@
+#!/bin/bash
+# SetupHelper-managed installation/uninstallation.
+standardPromptAndActions='yes'
+source "/data/SetupHelper/HelperResources/IncludeHelpers"
