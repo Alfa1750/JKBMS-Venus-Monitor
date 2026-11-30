@@ -12,7 +12,11 @@ if [ ! -f "$CONFIG" ]; then
   "device_name": "JK-BMS Monitor"
 }
 EOF
-    echo "Created configuration template at $CONFIG; set the JK-BMS Bluetooth MAC address before starting the monitor."
-    exit 1
+    echo "Created configuration template at $CONFIG."
 fi
+# Avoid a runit restart loop while the operator configures the BMS MAC address.
+while ! grep -Eq '"address"[[:space:]]*:[[:space:]]*"[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}"' "$CONFIG"; do
+    echo "Waiting for a valid JK-BMS Bluetooth MAC address in $CONFIG..."
+    sleep 15
+done
 exec python3 -m src.main
