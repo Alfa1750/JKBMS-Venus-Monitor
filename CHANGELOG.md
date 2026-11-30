@@ -196,3 +196,10 @@
 ## 2026-11-30 — Version baseline set to 0.1.0
 - Established this repository's independent version sequence at 0.1.0, replacing the inherited development suffix.
 - Package version metadata and D-Bus ProcessVersion aligned.
+
+
+## 2026-11-30 — First test-Pi BLE startup correction
+- User log showed D-Bus service registration followed by a `dbus-fast` coroutine property-getter warning during BLE setup; GUI v2 showed the device but no live measurements.
+- Static inspection found characteristic flags accessed without awaiting the async getter. Corrected to `await self.characteristic.get_flags()`.
+- User-provided process listing confirmed the monitor Python process and runit supervision were active; the configured MAC-address wait had been passed.
+- Code correction committed; no further installation, restart, BLE operation or runtime validation has yet been performed.
