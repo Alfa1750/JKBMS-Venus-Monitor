@@ -183,3 +183,11 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 
 ## Version baseline — 2026-11-30
 - This repository starts its own version sequence at 0.1.0. Legacy development suffixes from earlier project contexts are not used.
+
+
+## First test-Pi BLE startup finding — 2026-11-30
+- User-installed v0.1.0 package registered `com.victronenergy.battery.jkbmsmon` and appeared in GUI v2, but displayed measurements remained zero.
+- Test-Pi log reported `RuntimeWarning: coroutine ... property_getter was never awaited` from `src/bluez_transport.py` during BLE transport setup.
+- Static code review identified `self.characteristic.get_flags()` as a property getter call without `await`; changed it to `await self.characteristic.get_flags()`.
+- The service process was observed running (`python3 -m src.main`), supervised, with its log process. The MAC-address wait was passed; the config contained a valid address.
+- Corrective GitHub commit is static code only. It has not yet been installed or runtime-verified on the test Pi.
