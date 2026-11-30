@@ -121,3 +121,10 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 ## Remaining static-review risk
 - D-Bus service instance collisions and stale-data display behavior outside BLE reconnect cycles remain unresolved.
 - Service package location assumptions, config-preservation behavior on uninstall, and install package content placement remain unverified.
+
+
+## D-Bus metadata review — 2026-11-30
+- `/Mgmt/ProcessVersion` previously reported `development` despite package metadata; changed it to `0.1d1` for consistency.
+- Static review notes: fixed bus name means a single instance of this service; `/DeviceInstance` remains operator-configurable and potential collisions with other battery services must be checked on target.
+- `/TimeToGo` remains a placeholder (-1), and custom `/System` cell-statistics paths have not been verified against Venus GUI consumers.
+- Disconnected state is flagged, but measurements retain last values. This is intentionally not treated as fresh data; UI interpretation remains target validation item.
