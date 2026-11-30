@@ -116,3 +116,8 @@
 ## 2026-11-30 — D-Bus metadata cleanup
 - Removed unused imports, made the service-name identity explicit and set a project-specific nonzero ProductId placeholder pending target validation.
 - Static review only; no tests or runtime validation.
+
+
+## 2026-11-30 — BLE connection setup timeout
+- Added a 60-second bound to initial BLE connection setup/discovery.
+- Static review only; no tests or runtime verification.
