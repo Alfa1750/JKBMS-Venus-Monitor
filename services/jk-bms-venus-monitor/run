@@ -1,4 +1,18 @@
 #!/bin/sh
 exec 2>&1
 cd /data/JKBMS-Venus-Monitor || exit 1
+CONFIG=/data/etc/jk-bms-venus-monitor.json
+if [ ! -f "$CONFIG" ]; then
+    mkdir -p /data/etc
+    cat > "$CONFIG" <<'EOF'
+{
+  "address": "",
+  "adapter": "hci0",
+  "instance": 0,
+  "device_name": "JK-BMS Monitor"
+}
+EOF
+    echo "Created configuration template at $CONFIG; set the JK-BMS Bluetooth MAC address before starting the monitor."
+    exit 1
+fi
 exec python3 -m src.main
