@@ -26,3 +26,6 @@ A clean test Raspberry Pi running Venus OS 3.85 is available for compatibility c
 
 ## Decoder scaffold
 A first isolated frame-assembly and checksum-validation module is in `src/jk_frame.py`; synthetic tests are in `tests/`. It is not yet a full decoder or BLE application, and tests have not been run.
+
+## JK02_32S decoder
+The repository now includes a read-only JK02_32S field decoder in `src/jk02_32s.py`, plus synthetic tests. Field mapping is attributed in `LICENSES/NOTICE.md`. Neither decoder tests nor live frame validation have been performed.
