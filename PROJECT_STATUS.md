@@ -99,3 +99,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 ## BLE connection timeout safeguard — 2026-11-30
 - Wrapped initial transport connection/discovery in a 60-second asyncio timeout so the reconnect loop is not held indefinitely by connection setup.
 - Static code change and GitHub readback only; not executed.
+
+
+## SetupHelper package skeleton — 2026-11-30
+- Added package metadata (`version`, `gitHubInfo`), SetupHelper prompt script, service run/log scripts and a configuration example.
+- Service startup creates a persistent `/data/etc/jk-bms-venus-monitor.json` template when absent and exits rather than attempting BLE with an empty MAC.
+- Script executable modes set via Git tree commit; readback confirmed earlier. Runtime package path and service lifecycle remain unverified; this is not yet a release/installable package.
