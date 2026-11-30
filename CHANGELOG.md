@@ -73,3 +73,10 @@
 ## 2026-11-30 — BlueZ callback correction
 - Corrected the PropertiesChanged callback argument handling in the transport scaffold to process characteristic Value updates.
 - Static code review only; transport behavior remains unverified.
+
+
+## 2026-11-30 — Static review: lifecycle and config
+- Corrected the BlueZ PropertiesChanged callback signature and filtered notifications to the GattCharacteristic1 Value signal.
+- Added transport disconnect status propagation and a 20-second valid-telemetry watchdog that forces session reconnect.
+- Tightened configuration validation for MAC address, adapter, instance and display name.
+- Static code review only; runtime validation remains pending.
