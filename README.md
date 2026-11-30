@@ -56,3 +56,6 @@ BLE lifecycle static review: disconnect cleanup now tracks whether the connectio
 
 
 BLE write-mode follow-up: periodic polling now uses the same capability-selected mode as initial requests; still unverified at runtime.
+
+
+Service configuration behavior: the run script creates a config template if absent and waits for a MAC-shaped address before launching Python. Configure `/data/etc/jk-bms-venus-monitor.json` and restart the service. This gate has not been runtime-tested.
