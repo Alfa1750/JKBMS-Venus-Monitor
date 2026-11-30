@@ -148,3 +148,8 @@
 ## 2026-11-30 — BLE write mode compatibility
 - The BLE transport now uses BlueZ command-mode writes when the characteristic only advertises write-without-response; otherwise regular request-mode writes remain.
 - Static code change only, not runtime-validated.
+
+
+## 2026-11-30 — BLE cleanup state tracking
+- Transport cleanup now tracks whether Device1.Connect succeeded and avoids issuing disconnect calls for unconnected sessions.
+- Static review change; runtime unverified.
