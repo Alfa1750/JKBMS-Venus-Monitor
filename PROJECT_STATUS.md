@@ -64,3 +64,8 @@ Monitoring only: do not implement or publish CCL/DCL, CVL, DVCC control, or othe
 Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dependency), then implement/test the read-only decoder using adapted upstream captured frames before the service layer.
 - User reports a clean test Raspberry Pi running Venus OS 3.85 is now prepared. This allows targeted compatibility diagnostics; still no commands will be run remotely or installations performed by the assistant.
 - Added VENUS_OS_385_PROBE.md with read-only checks for OS/Python modules/BlueZ adapter and Victron velib_python.
+
+## First decoder utility milestone
+- Added `src/jk_frame.py`: independent frame assembler and structural/checksum validation for 300-byte JK frames; handles fragmented notifications, noise, multiple frames and candidate resynchronization.
+- Added synthetic unit-test cases in `tests/test_jk_frame.py`. They are authored but have not been run; synthetic frames are not captured BMS data.
+- Field decoding, BLE transport, D-Bus service and installer are still not implemented. No device action.
