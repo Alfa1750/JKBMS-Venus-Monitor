@@ -220,3 +220,14 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Known limitation: BLE session is unstable and repeatedly disconnects/reconnects every few seconds, causing repeated audible JK-BMS connection beeps.
 - Next technical focus: compare the BLE session/connection and request-handling approach with the user's BTInfoScreen implementation, which reportedly stays connected after startup. This is a research hypothesis, not a confirmed root cause.
 - No new runtime tests, builds, installations, service actions or hardware operations were performed as part of documenting this milestone.
+
+
+## BLE stability investigation — 2026-11-30 (research, no code changes)
+- Compared current v0.1.3 transport polling behavior against the user's BTInfoScreen configuration and the upstream syssi ESPHome JK-BMS component.
+- BTInfoScreen uses the upstream `jk_bms_ble` component with `auto_connect: false`, an explicitly initiated connection, and `throttle: 5s`. The upstream component requests device information on notification registration and requests cell/status data only until a valid status frame has arrived; its periodic update then does not repeatedly send 0x96/0x97 once the status stream is established.
+- Current JKBMS-Venus-Monitor transport sends both 0x96 and 0x97 on initial connect and then repeats both requests every 5 seconds (0.25-second spacing) indefinitely while the session is healthy.
+- Protocol documentation indicates the JK-BMS automatically streams cell/status frame 0x02 after the required initial requests are acknowledged. This makes recurring polling appear unnecessary once the stream is active.
+- **Leading hypothesis:** the repeated 0x96/0x97 polling in our transport is a significant behavioral difference and a strong first candidate to remove in v0.1.4. It is not yet proven to cause the disconnects.
+- Proposed bounded v0.1.4 experiment: preserve 0.1.3 completely; change only the polling behavior to send the initial read requests once (with safe acknowledgement/telemetry-start handling), then rely on notifications. Keep connection/session and watchdog behavior otherwise unchanged initially, so the test isolates this variable.
+- Secondary research item: verify BlueZ GATT characteristic selection, since protocol documentation describes distinct command and notification handles despite shared UUID; inspect the actual BlueZ object mapping before making any change. This is not currently established as a defect.
+- No code, tests, builds, installations, service actions or hardware operations were performed during this research.
