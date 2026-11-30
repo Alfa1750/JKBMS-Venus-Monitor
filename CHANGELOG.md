@@ -219,3 +219,13 @@
 - Test-Pi traceback identified the BLE write argument type mismatch: Python list passed to dbus-fast where byte-array marshalling expects bytes-like data.
 - Removed `list(...)` conversion around `build_read_request()` for both initial and periodic writes; builder already returns `bytes`.
 - Version and D-Bus ProcessVersion bumped to 0.1.3. Static GitHub changes only; not tested or installed.
+
+
+## 2026-11-30 — Milestone: 0.1.3 confirmed functional and frozen
+- User confirmed live test of v0.1.3: it successfully connects to the JK-BMS and receives telemetry; the monitor is selectable/visible as a battery on Venus OS/display.
+- This is the first confirmed functional fallback milestone for the project.
+- **Freeze v0.1.3:** do not modify this version or its source/package under the 0.1.3 label. Preserve it as the known-working fallback.
+- All subsequent development starts at **v0.1.4**.
+- Known issue remains: recurring BLE disconnect/reconnect cycles, with repeated audible connection beeps from the JK-BMS.
+- Investigation should compare the monitor's BLE session/request lifecycle with the BTInfoScreen implementation; no root cause is yet established.
+- This documentation update only; no code, tests, builds, installations or hardware operations were performed.
