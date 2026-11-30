@@ -1,0 +1,6 @@
+{
+  "address": "AA:BB:CC:DD:EE:FF",
+  "adapter": "hci0",
+  "instance": 0,
+  "device_name": "JK-BMS Monitor"
+}
