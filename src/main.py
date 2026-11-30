@@ -22,6 +22,8 @@ def main():
     def received(data):
         dbus_service.update(data)
 
+    main_loop = GLib.MainLoop()
+
     def transport_worker():
         async def run():
             transport = BluezJKTransport(config["address"], received, config["adapter"], dbus_service.set_disconnected)
@@ -33,10 +35,11 @@ def main():
             asyncio.run(run())
         except Exception:
             log.exception("BLE transport terminated")
+            GLib.idle_add(main_loop.quit)
 
     thread = threading.Thread(target=transport_worker, name="jk-ble", daemon=True)
     thread.start()
-    GLib.MainLoop().run()
+    main_loop.run()
 
 
 if __name__ == "__main__":
