@@ -128,3 +128,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Static review notes: fixed bus name means a single instance of this service; `/DeviceInstance` remains operator-configurable and potential collisions with other battery services must be checked on target.
 - `/TimeToGo` remains a placeholder (-1), and custom `/System` cell-statistics paths have not been verified against Venus GUI consumers.
 - Disconnected state is flagged, but measurements retain last values. This is intentionally not treated as fresh data; UI interpretation remains target validation item.
+
+
+## BLE write-mode compatibility review — 2026-11-30
+- Static inspection found that the characteristic capability check accepted `write-without-response` alone, but requests were always sent using BlueZ's default write mode.
+- Transport now selects BlueZ `type=command` when the characteristic lacks regular `write` but supports `write-without-response`; otherwise it retains the default request mode.
+- Commit was reread. No runtime tests, BLE connection, build or device operation performed.
