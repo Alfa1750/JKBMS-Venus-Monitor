@@ -36,20 +36,29 @@ Use Victron velib_python / VeDbusService and a Victron battery-service example a
 - Elaborate UI/configuration
 - Installing or repairing JkMonitor/dbus-serialbattery as the project basis
 
+## Research findings (2026-11-30)
+- SetupHelper package convention checked against upstream PackageDevelopmentGuidelines and the user's prior SetupHelper v9.7 reference. A package needs version, executable setup, gitHubInfo and a services directory. Do not vendor SetupHelper itself.
+- Our prior VantourerDisplayBridge setup script is a useful project-local reference for preflight checks, guarded install failure behavior and service installation via endScript.
+- Victron's dbus-systemcalc-py dummybattery example and velib_python/VeDbusService are identified as promising existing D-Bus starting points. Use existing Victron software rather than inventing the D-Bus implementation.
+- BTInfoScreen source could not be found in the user's currently accessible GitHub repositories (VantourerDisplayBridge and VictronDisplay7 were checked as available projects). Its BLE implementation must be located or inspected from a source the user makes available before claiming code reuse.
+- aiobmsble is a potential external BLE library, but the prior JkMonitor experiment encountered pip/native build dependency problems (dbus-fast metadata/build). Avoid a pip-based installation dependency until its Venus OS compatibility is verified.
+
 ## Research and milestones
-1. Inspect the BTInfoScreen BLE implementation and decoder.
+1. Inspect the BTInfoScreen BLE implementation and decoder (source still needs locating).
 2. Inspect Victron velib_python battery-service examples and required D-Bus paths.
 3. Review dbus-serialbattery selectively for useful conventions.
-4. Define the minimal D-Bus service and verify safety boundaries.
-5. Implement a minimal prototype.
-6. Test on the test Pi: BLE data, service visibility, values, reconnects and startup.
-7. Validate behavior regarding systemcalc/DVCC/charger regulation.
+4. Investigate existing JK-BMS BLE libraries/protocol implementations and licensing/dependency compatibility.
+5. Define the minimal D-Bus service and verify safety boundaries.
+6. Implement a minimal prototype.
+7. Test on the test Pi: BLE data, service visibility, values, reconnects and startup.
+8. Validate behavior regarding systemcalc/DVCC/charger regulation.
 
 ## Current status
 - Repository created and confirmed accessible via the direct GitHub connection.
 - Initial project scope and architecture agreed.
-- No source code or installation has been created.
-- The previous JkMonitor installation experiment on the test Pi encountered packaging/dependency issues; do not continue repairing that package as part of this project.
+- Documentation foundation committed.
+- No application code or installation has been created.
+- Previous JkMonitor installation experiment on the test Pi encountered packaging/dependency issues; do not continue repairing that package as part of this project.
 
 ## Next step
-Research source code and references for BLE decoding and the minimal Victron D-Bus battery service before implementation.
+Continue research into JK BLE code/library choices and a SetupHelper-compatible package dependency strategy before committing the first functional version.
