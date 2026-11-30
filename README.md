@@ -65,3 +65,6 @@ D-Bus static review: consumed amp-hours now uses Victron's documented `/Consumed
 
 
 SetupHelper install note: the setup script now explicitly requests both `INSTALL_FILES` and `INSTALL_SERVICES`. This is a static correction; package installation and service lifecycle are not yet tested.
+
+
+SetupHelper note: the setup script uses SetupHelper's standard install/uninstall prompt and lifecycle mechanism (`standardPromptAndActions='yes'`). This has been checked against upstream guidance but remains unexecuted on Venus OS.
