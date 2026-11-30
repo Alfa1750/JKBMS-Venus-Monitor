@@ -1,6 +1,6 @@
 import unittest
 
-from jk_frame import FrameAssembler, FrameError, PREAMBLE, validate_frame
+from src.jk_frame import FrameAssembler, FrameError, PREAMBLE, validate_frame
 
 
 def make_frame(payload_byte=0):
@@ -43,6 +43,13 @@ class FrameTests(unittest.TestCase):
         a = FrameAssembler()
         f1, f2 = make_frame(1), make_frame(2)
         self.assertEqual(a.feed(f1+f2), [f1, f2])
+
+    def test_invalid_frame_resynchronizes_to_following_frame(self):
+        a = FrameAssembler()
+        bad = bytearray(make_frame(1))
+        bad[80] ^= 0x01
+        good = make_frame(2)
+        self.assertEqual(a.feed(bytes(bad)+good), [good])
 
 
 if __name__ == "__main__":
