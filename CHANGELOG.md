@@ -229,3 +229,13 @@
 - Known issue remains: recurring BLE disconnect/reconnect cycles, with repeated audible connection beeps from the JK-BMS.
 - Investigation should compare the monitor's BLE session/request lifecycle with the BTInfoScreen implementation; no root cause is yet established.
 - This documentation update only; no code, tests, builds, installations or hardware operations were performed.
+
+
+## 2026-11-30 — BLE stability comparison (research only)
+- Current monitor v0.1.3 periodically sends both read requests 0x96 and 0x97 every five seconds after initial requests.
+- BTInfoScreen relies on upstream syssi ESPHome JK-BMS behavior: initial device-information request on notification registration; status request until the status stream begins; once valid status data is received, the update loop no longer continuously re-requests status.
+- Protocol reference describes automatic periodic frame 0x02 streaming after the initial command sequence.
+- This supports a leading hypothesis that unnecessary recurring polling in our transport may contribute to session instability. It is not proven to be the root cause.
+- Proposed v0.1.4 experiment: isolate and reduce/stop recurring requests after telemetry starts, while retaining the frozen 0.1.3 fallback and avoiding unrelated changes in the first test.
+- Secondary research item: verify BlueZ GATT characteristic selection, since protocol documentation describes separate write and notify handles even where UUIDs match.
+- Research/documentation only; no code or device operations.
