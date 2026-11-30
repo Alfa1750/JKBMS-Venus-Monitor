@@ -62,3 +62,9 @@
 ## 2026-11-30 — BLE lifecycle scaffold
 - Added a reconnect-loop structure and session cleanup to the BlueZ transport candidate.
 - Static code only; D-Bus signal compatibility, BLE behavior, test results and device validation remain unverified.
+
+
+## 2026-11-30 — Measurement-only D-Bus service scaffold
+- Added a VeDbusService-based battery monitor publishing basic identity and measurement paths only, excluding battery regulation/control paths.
+- Integrated decoded BLE measurements into the D-Bus service via GLib scheduling.
+- Static code only; no tests, builds, installations or live Pi checks performed.
