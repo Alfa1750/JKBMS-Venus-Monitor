@@ -231,3 +231,11 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Proposed bounded v0.1.4 experiment: preserve 0.1.3 completely; change only the polling behavior to send the initial read requests once (with safe acknowledgement/telemetry-start handling), then rely on notifications. Keep connection/session and watchdog behavior otherwise unchanged initially, so the test isolates this variable.
 - Secondary research item: verify BlueZ GATT characteristic selection, since protocol documentation describes distinct command and notification handles despite shared UUID; inspect the actual BlueZ object mapping before making any change. This is not currently established as a defect.
 - No code, tests, builds, installations, service actions or hardware operations were performed during this research.
+
+
+## v0.1.4 — reduced BLE polling experiment (2026-11-30)
+- Started development from the frozen v0.1.3 baseline on branch `v0.1.4`; v0.1.3 itself remains unchanged.
+- The transport still sends the initial 0x96 and 0x97 read requests once after notifications are enabled.
+- After that initial sequence, v0.1.4 no longer sends recurring 0x96/0x97 requests. It relies on the JK-BMS notification stream and retains the 20-second valid-frame watchdog and reconnect behavior.
+- This isolates the recurring-polling variable as far as the transport loop allows; the underlying cause of v0.1.3 disconnects remains a hypothesis, not a confirmed diagnosis.
+- No tests, builds, installations, service actions or hardware operations were performed. Runtime validation is for the user's designated clean test Pi and requires their action.
