@@ -88,3 +88,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Replaced None initial values for exported numeric D-Bus measurement paths with numeric defaults; optional temperature and cell-statistics values now map to 0.0 when unavailable. `/TimeToGo` starts at -1 (unknown).
 - This avoids relying on unsupported/uncertain D-Bus marshaling of Python None for numeric paths. Values are still marked not-connected until telemetry arrives.
 - Static code review and GitHub readback only; no tests or runtime verification.
+
+
+## D-Bus service metadata cleanup — 2026-11-30
+- Removed unused imports and made the fixed service-name identity explicit as a class attribute.
+- ProductId metadata set to a nonzero project-specific placeholder (still requires validation against Victron conventions on the test Pi before release).
+- Static code review/readback only; no tests or runtime operations performed.
