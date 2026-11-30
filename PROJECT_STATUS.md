@@ -239,3 +239,12 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - After that initial sequence, v0.1.4 no longer sends recurring 0x96/0x97 requests. It relies on the JK-BMS notification stream and retains the 20-second valid-frame watchdog and reconnect behavior.
 - This isolates the recurring-polling variable as far as the transport loop allows; the underlying cause of v0.1.3 disconnects remains a hypothesis, not a confirmed diagnosis.
 - No tests, builds, installations, service actions or hardware operations were performed. Runtime validation is for the user's designated clean test Pi and requires their action.
+
+
+## v0.1.4 live test — first positive stability confirmation (2026-11-30)
+- User reports that after installing/testing v0.1.4 the JK-BMS audible connection beeps have stopped.
+- The monitor continues to receive changing telemetry values, including immediate visible changes when a charger is connected and small changes in charging current.
+- User is confident the BLE connection remains continuously established during these observations; no reconnect behavior was noticed.
+- This is strong positive live evidence for the v0.1.4 reduced-polling change. It is an initial observation, not yet a prolonged endurance test or quantified reconnect-free duration.
+- The user-observed results support the hypothesis that stopping recurring 0x96/0x97 polling after initial requests improves session stability. Cause is still not proven conclusively.
+- No additional test, installation, service operation or device action was performed by the assistant as part of documenting this report.
