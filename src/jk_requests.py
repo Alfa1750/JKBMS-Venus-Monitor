@@ -17,6 +17,6 @@ def build_read_request(command: int, counter: int = 0) -> bytes:
     frame[4] = command
     frame[5] = 0
     frame[16] = counter
-    frame[17:19] = b"\\x00\\x00"
+    frame[17:19] = b"\x00\x00"
     frame[19] = sum(frame[:19]) & 0xFF
     return bytes(frame)
