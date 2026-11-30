@@ -174,3 +174,8 @@
 - `/DeviceInstance` default 0 is retained as provisional only; uniqueness must be checked on the target.
 - TimeToGo remains unavailable and custom cell-stat paths are not validated.
 - No runtime operations performed.
+
+
+## 2026-11-30 — SetupHelper file-install action correction
+- Static review found that `setup` called `INSTALL_SERVICES` without `INSTALL_FILES`.
+- Added `INSTALL_FILES` to the SetupHelper endScript action list. Static readback verified; no install or runtime operation performed.
