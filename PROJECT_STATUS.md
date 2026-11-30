@@ -160,3 +160,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Standard battery monitor path `/ConsumedAmphours` was corrected earlier.
 - `/DeviceInstance` remains configurable but currently defaults to 0; official D-Bus conventions make the instance a uniqueness identifier. Do not select or claim a conflict-free instance until the test target's services are inspected.
 - `/TimeToGo` remains a sentinel (-1), and custom `/System/...` cell statistics are not confirmed as consumed by the GUI. These are explicitly deferred validation items.
+
+
+## SetupHelper install-action correction — 2026-11-30
+- Static review found that `setup` invoked `INSTALL_SERVICES` but omitted the `INSTALL_FILES` action. This could leave package files uninstalled by SetupHelper.
+- Corrected the action list to `INSTALL_FILES INSTALL_SERVICES`; commit was verified and `setup` reread from GitHub.
+- This is a source/documentation correction only. SetupHelper execution, package install/uninstall and service behavior remain untested and require explicit approval.
