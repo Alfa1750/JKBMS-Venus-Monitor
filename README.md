@@ -29,3 +29,6 @@ A first isolated frame-assembly and checksum-validation module is in `src/jk_fra
 
 ## JK02_32S decoder
 The repository now includes a read-only JK02_32S field decoder in `src/jk02_32s.py`, plus synthetic tests. Field mapping is attributed in `LICENSES/NOTICE.md`. Neither decoder tests nor live frame validation have been performed.
+
+## Venus OS 3.85 compatibility probe
+The clean test target reports Python 3.12.15, dbus-python/GI/dbus-fast, BlueZ 5.72 and Victron velib_python available. Bleak is absent; the implementation will investigate direct BlueZ D-Bus transport. This is environment confirmation only, not a BLE connection or D-Bus behavior test.
