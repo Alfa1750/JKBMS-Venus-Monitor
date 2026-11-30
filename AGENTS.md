@@ -25,3 +25,10 @@ Create a small, standalone Venus OS application that reads a JK-BMS over Bluetoo
 - Make bounded changes and explain what was changed.
 - After every GitHub change/commit, verify the commit and reread the changed files.
 - Do not switch to a different workflow/tooling environment if the direct GitHub connection is unavailable; report the limitation.
+
+
+## Version baseline and milestone protection
+- **Version 0.1.3 is the confirmed functional fallback baseline.** The user tested it on Venus OS: it connects to the JK-BMS, receives telemetry, and appears as a battery on the Venus OS display.
+- **Do not modify version 0.1.3 in any way.** Treat its release code/package state as immutable; it is the known-working fallback.
+- All future development and changes must start as version **0.1.4 or later**, never overwrite or amend 0.1.3.
+- The 0.1.3 limitation is repeated BLE disconnect/reconnect cycles (with repeated audible BMS connection beeps). This is the issue to investigate and solve in later versions.
