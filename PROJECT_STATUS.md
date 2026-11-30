@@ -112,3 +112,8 @@ Resolve BLE transport compatibility (BlueZ/D-Bus versus verified lightweight dep
 - Static review found and corrected the discovery selection to avoid choosing a matching characteristic from another BLE device or unrelated service; the configured peripheral and JK service path are now used for scoping.
 - Added a valid-frame freshness timestamp in the transport callback.
 - This is still only static code review. No tests or runtime operations have been performed. The BLE transport scaffold is not yet suitable for installation.
+
+
+## BLE lifecycle review (2026-11-30)
+- Replaced one-shot transport loop with a reconnect-loop scaffold and session cleanup that stops notification attempts, disconnects the peripheral, drops the D-Bus connection reference, and clears frame assembly state.
+- Still unverified: dbus-fast Properties signal wiring, permission model, GATT connect/disconnect semantics, request cadence and behavior on Venus OS. This code remains a scaffold; no tests or Pi operations.
