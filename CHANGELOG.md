@@ -127,3 +127,9 @@
 - Added initial package metadata, setup script, service run/log scripts and config example.
 - Service creates a persistent empty-MAC configuration template on first start and exits safely.
 - Static work only; SetupHelper integration and runtime remain unverified.
+
+
+## 2026-11-30 — SetupHelper service action corrected
+- Verified SetupHelper's documented service installation action against upstream CommonResources and ServiceResources.
+- Setup script now calls `endScript INSTALL_SERVICES` after IncludeHelpers.
+- No installation or runtime operation performed.
