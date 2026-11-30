@@ -213,3 +213,9 @@
 ## 2026-11-30 — Diagnostic patch 0.1.2
 - Added exception logging in the BLE reconnect loop so the underlying connection/discovery/transport exception is recorded instead of silently swallowed. This should distinguish the cause from secondary D-Bus reader EOFError warnings during cleanup.
 - Bumped package and D-Bus ProcessVersion to 0.1.2. Static GitHub changes only; not tested or installed.
+
+
+## 2026-11-30 — BLE byte-array write correction (0.1.3)
+- Test-Pi traceback identified the BLE write argument type mismatch: Python list passed to dbus-fast where byte-array marshalling expects bytes-like data.
+- Removed `list(...)` conversion around `build_read_request()` for both initial and periodic writes; builder already returns `bytes`.
+- Version and D-Bus ProcessVersion bumped to 0.1.3. Static GitHub changes only; not tested or installed.
