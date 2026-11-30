@@ -41,6 +41,7 @@ class BluezJKTransport:
         self._notify_handler = None
         self._properties_proxy = None
         self.last_valid_frame = None
+        self.write_options = {}
 
     async def _proxy(self, path, interface):
         introspection = await self.bus.introspect(BLUEZ, path)
@@ -111,6 +112,8 @@ class BluezJKTransport:
                 flags = self.characteristic.get_flags()
                 if "notify" not in flags or not any(f in flags for f in ("write", "write-without-response")):
                     raise RuntimeError("JK characteristic lacks expected notify/write capabilities")
+                # BlueZ WriteValue requires command mode when only no-response writes are supported.
+                self.write_options = {"type": "command"} if "write" not in flags else {}
                 break
             await asyncio.sleep(1)
         else:
@@ -123,9 +126,9 @@ class BluezJKTransport:
         await self.characteristic.call_start_notify()
         self.last_valid_frame = asyncio.get_running_loop().time()
         # Requests are restricted by the builder; avoid overlapping writes.
-        await self.characteristic.call_write_value(list(build_read_request(0x96)), {})
+        await self.characteristic.call_write_value(list(build_read_request(0x96)), self.write_options)
         await asyncio.sleep(0.25)
-        await self.characteristic.call_write_value(list(build_read_request(0x97)), {})
+        await self.characteristic.call_write_value(list(build_read_request(0x97)), self.write_options)
 
     def _properties_changed(self, interface_name, changed, invalidated):
         # PropertiesChanged signal includes the target interface name.
