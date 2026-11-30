@@ -105,3 +105,9 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Added package metadata (`version`, `gitHubInfo`), SetupHelper prompt script, service run/log scripts and a configuration example.
 - Service startup creates a persistent `/data/etc/jk-bms-venus-monitor.json` template when absent and exits rather than attempting BLE with an empty MAC.
 - Script executable modes set via Git tree commit; readback confirmed earlier. Runtime package path and service lifecycle remain unverified; this is not yet a release/installable package.
+
+
+## SetupHelper service-install action correction — 2026-11-30
+- Upstream SetupHelper v6+ ServiceResources/CommonResources were inspected directly. Confirmed the documented endScript action is `INSTALL_SERVICES` (plural), and install/uninstall is handled by helper service lifecycle functions.
+- setup now sources IncludeHelpers and invokes `endScript INSTALL_SERVICES`; prior generic standardPromptAndActions usage was removed.
+- Static repository change/readback only; actual helper execution and install/uninstall remain unverified and require user approval.
