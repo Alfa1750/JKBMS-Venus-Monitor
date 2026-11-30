@@ -56,7 +56,8 @@ class BluezJKTransport:
             if props:
                 address = props.get("Address")
                 address = address.value if isinstance(address, Variant) else address
-                if str(address or "").upper() == self.address:
+                expected_adapter_path = f"/org/bluez/{self.adapter}/"
+                if str(address or "").upper() == self.address and path.startswith(expected_adapter_path):
                     return path
         return None
 
@@ -73,6 +74,9 @@ class BluezJKTransport:
         objects = await self._managed_objects()
         adapter_path = f"/org/bluez/{self.adapter}"
         adapter = await self._proxy(adapter_path, ADAPTER)
+        powered = await adapter.get_powered()
+        if not powered:
+            raise RuntimeError(f"Bluetooth adapter {self.adapter} is not powered")
         await adapter.call_start_discovery()
         try:
             # Discovery is bounded; polling only ObjectManager state.
