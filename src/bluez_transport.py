@@ -120,10 +120,9 @@ class BluezJKTransport:
         await asyncio.sleep(0.25)
         await self.characteristic.call_write_value(list(build_read_request(0x97)), {})
 
-    def _properties_changed(self, changed, invalidated):
-        # PropertiesChanged is emitted by org.freedesktop.DBus.Properties;
-        # the changed dictionary contains characteristic properties.
-        if "Value" not in changed:
+    def _properties_changed(self, interface_name, changed, invalidated):
+        # PropertiesChanged signal includes the target interface name.
+        if interface_name != CHAR or "Value" not in changed:
             return
         raw_value = changed["Value"]
         value = bytes(raw_value.value if isinstance(raw_value, Variant) else raw_value)
@@ -153,6 +152,8 @@ class BluezJKTransport:
         self.characteristic = None
         self.device_path = None
         self.assembler.reset()
+        if self.on_disconnect:
+            self.on_disconnect()
 
     async def close(self):
         self._closed = True
