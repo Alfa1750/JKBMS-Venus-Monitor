@@ -172,3 +172,10 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Upstream genericSetupScript was inspected. The package setup script must set `standardPromptAndActions='yes'` before sourcing IncludeHelpers for the standard install/uninstall prompt and automatic lifecycle.
 - Replaced the previous direct endScript invocation with that documented standard flow. SetupHelper handles its standard install/uninstall actions; no custom prompt was added.
 - Static GitHub correction/readback only; package execution remains untested.
+
+
+## Static-review handoff — 2026-11-30
+- The current static-review pass and SetupHelper skeleton are considered sufficient to begin the first controlled installation attempt on the designated clean Venus OS 3.85 test Pi.
+- This is a test-install handoff, not a release claim. BLE connection, live decoding, D-Bus registration, systemcalc/regulation effects, service lifecycle and uninstall/config preservation are still unverified.
+- Next validation sequence: install through SetupHelper; inspect package/service installation; configure the JK-BMS MAC; start/observe the service; confirm BLE telemetry; inspect D-Bus identity and values; observe systemcalc and charge-control behavior; then test stop/uninstall and config preservation.
+- No test, installation, service start, build or device operation has been performed. The user must explicitly authorize the test Pi operation.
