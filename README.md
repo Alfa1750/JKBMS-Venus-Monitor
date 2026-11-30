@@ -53,3 +53,6 @@ BLE transport static review: write mode is selected based on the characteristic'
 
 
 BLE lifecycle static review: disconnect cleanup now tracks whether the connection was actually established before requesting Device1.Disconnect.
+
+
+BLE write-mode follow-up: periodic polling now uses the same capability-selected mode as initial requests; still unverified at runtime.
