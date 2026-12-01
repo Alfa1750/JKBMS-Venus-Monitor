@@ -105,3 +105,13 @@ The user reports a positive initial test: JK-BMS connection beeps stopped and te
 The user reports the v0.1.5 voltage/current formatting is working (example 13.41 V / 9.88 A), while individual cell voltages still do not appear in the detail view. Consumed Ah still sometimes shows excessive decimals. The previous TimeToGo display was malformed because the v0.1.5 service initialized it to -1 and never updated it.
 
 v0.1.6 addresses consumed Ah formatting, TimeToGo publication and device identity. TimeToGo is estimated to empty only during discharge from remaining Ah and discharge current; otherwise the D-Bus value is set to the 864000-second maximum. The name from the JK type-0x03 device-info frame is published as the battery's custom name. This code is not yet runtime-validated.
+
+
+## v0.1.6 — confirmed live test (2026-12-01)
+After the user correctly confirmed the update installation (the Pi had initially remained on v0.1.5), the live test confirmed:
+- Battery identity shown as **Boot 1 100Ah**.
+- Consumed Ah shown with two decimals (42.08 Ah in screenshot).
+- TimeToGo shown as **10d 0h** rather than malformed negative minutes.
+- Dedicated **Cell Voltages** page entry visible.
+
+The user reports all v0.1.6 changes are working. Positive live validation based on screenshots and user observation; no device operations performed by the assistant.
