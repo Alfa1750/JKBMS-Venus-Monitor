@@ -1,4 +1,8 @@
-"""Read-only decoder for JK02_32S cell-info and device-info frames."""
+"""Read-only decoder for JK02_32S cell-info and device-info frames.
+
+Field mapping adapted from protocol observations and upstream syssi/esphome-jk-bms
+(Apache-2.0); see LICENSES/NOTICE. No register/configuration-write logic.
+"""
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
