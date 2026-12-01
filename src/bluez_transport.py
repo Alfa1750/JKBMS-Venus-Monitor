@@ -34,7 +34,8 @@ class BluezJKTransport:
         self.address = address.upper()
         self.adapter = adapter
         self.on_measurements = on_measurements
-        self.on_disconnect = on_disconnect\n        self.on_device_name = on_device_name
+        self.on_disconnect = on_disconnect
+        self.on_device_name = on_device_name
         self.bus = None
         self.device_path = None
         self.characteristic = None
