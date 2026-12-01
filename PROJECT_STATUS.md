@@ -258,3 +258,13 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - TimeToGo showed a malformed/odd display (e.g. 23h and a negative minute value). Static source inspection confirmed v0.1.5 initializes TimeToGo to -1 and never updates it. v0.1.6 now computes seconds to empty while discharging (JK current negative, threshold 0.1 A) from remaining Ah/current, bounded to 0..864000 seconds; while charging, near zero current, unavailable capacity, or disconnected, it publishes Victron's 864000-second maximum instead of an invalid sentinel. This is a simple estimate to zero capacity, not a configurable discharge-floor prediction.
 - User requests the JK-BMS transmitted device name rather than generic "JK-BMS Monitor" to distinguish units. v0.1.6 decodes name from type-0x03 device-info frame bytes 46..61 (null-terminated) and applies it to D-Bus /CustomName; fallback remains configured name if no valid name frame is received.
 - v0.1.6 static implementation prepared; no tests/build/install/service/device operation performed. v0.1.4 remains unchanged; v0.1.3 remains frozen.
+
+
+## v0.1.6 — confirmed live test (2026-12-01)
+- The user confirmed the installation/update was initially not properly accepted; the Pi had continued running v0.1.5. After correctly confirming the installation, the live D-Bus service and Venus OS GUI now reflect v0.1.6.
+- Screenshots confirm the battery custom name is displayed as **Boot 1 100Ah** (JK-BMS discovery name), replacing generic JK-BMS Monitor.
+- Consumed Ah is now displayed cleanly with two decimal places (example screenshot: 42.08 Ah).
+- TimeToGo now displays **10d 0h** rather than the previous malformed 23h/-1381m output. This is the maximum/unknown-time presentation when not in a meaningful discharge-time condition, as expected from the implementation.
+- A dedicated **Cell Voltages** entry is now visible in Venus OS. Earlier v0.1.5 testing had not shown individual cell details in the UI; the v0.1.6 installation and GUI now show the separate cell-voltage page entry.
+- User reports that all v0.1.6 changes are working and expresses strong satisfaction with the result. This is positive live validation on the user's Venus OS system.
+- No additional actions were performed by the assistant on the Pi; validation was based on user screenshots and reported installation confirmation.
