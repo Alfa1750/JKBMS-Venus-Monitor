@@ -26,7 +26,7 @@ def main():
 
     def transport_worker():
         async def run():
-            transport = BluezJKTransport(config["address"], received, config["adapter"], dbus_service.set_disconnected)
+            transport = BluezJKTransport(config["address"], received, config["adapter"], dbus_service.set_disconnected, dbus_service.set_bms_name)
             try:
                 await transport.run()
             finally:
