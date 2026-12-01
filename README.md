@@ -99,3 +99,9 @@ The user reports a positive initial test: JK-BMS connection beeps stopped and te
 - Voltage/current display formatting: 2 decimals; power: whole watts. This is display formatting only, not a change to raw measurement values.
 - Individual cells and aggregate paths published in the `/Voltages/CellN` format, with count, sum, min, max and difference paths.
 - This code update is not yet runtime-verified or installed. v0.1.4 remains the positively observed stability baseline; v0.1.3 remains frozen as fallback.
+
+
+## v0.1.5 test results and v0.1.6 update
+The user reports the v0.1.5 voltage/current formatting is working (example 13.41 V / 9.88 A), while individual cell voltages still do not appear in the detail view. Consumed Ah still sometimes shows excessive decimals. The previous TimeToGo display was malformed because the v0.1.5 service initialized it to -1 and never updated it.
+
+v0.1.6 addresses consumed Ah formatting, TimeToGo publication and device identity. TimeToGo is estimated to empty only during discharge from remaining Ah and discharge current; otherwise the D-Bus value is set to the 864000-second maximum. The name from the JK type-0x03 device-info frame is published as the battery's custom name. This code is not yet runtime-validated.
