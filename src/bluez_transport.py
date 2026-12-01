@@ -14,7 +14,7 @@ from dbus_fast.aio import MessageBus
 from dbus_fast import Variant
 
 from .jk_frame import FrameAssembler
-from .jk02_32s import decode_jk02_32s
+from .jk02_32s import decode_jk02_32s, decode_device_name
 from .jk_requests import build_read_request
 
 BLUEZ = "org.bluez"
@@ -30,11 +30,12 @@ log = logging.getLogger(__name__)
 
 
 class BluezJKTransport:
-    def __init__(self, address: str, on_measurements: Callable, adapter: str = "hci0", on_disconnect: Callable | None = None):
+    def __init__(self, address: str, on_measurements: Callable, adapter: str = "hci0", on_disconnect: Callable | None = None, on_device_name: Callable | None = None):
         self.address = address.upper()
         self.adapter = adapter
         self.on_measurements = on_measurements
         self.on_disconnect = on_disconnect
+        self.on_device_name = on_device_name
         self.bus = None
         self.device_path = None
         self.characteristic = None
@@ -141,6 +142,17 @@ class BluezJKTransport:
         raw_value = changed["Value"]
         value = bytes(raw_value.value if isinstance(raw_value, Variant) else raw_value)
         for frame in self.assembler.feed(value):
+            frame_type = frame[4]
+            if frame_type == 0x03:
+                try:
+                    device_name = decode_device_name(frame)
+                except ValueError:
+                    continue
+                if device_name and self.on_device_name:
+                    self.on_device_name(device_name)
+                continue
+            if frame_type != 0x02:
+                continue
             try:
                 measurement = decode_jk02_32s(frame)
             except ValueError:

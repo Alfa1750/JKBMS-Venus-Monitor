@@ -9,6 +9,17 @@ if VELIB not in sys.path:
     sys.path.insert(0, VELIB)
 from vedbus import VeDbusService
 
+MAX_TIME_TO_GO_SECONDS = 864000
+DISCHARGE_CURRENT_THRESHOLD_A = 0.1
+
+
+def calculate_time_to_go_seconds(current_a, remaining_capacity_ah):
+    """Return seconds to empty while discharging, or Victron's max when not."""
+    if current_a >= -DISCHARGE_CURRENT_THRESHOLD_A or remaining_capacity_ah <= 0:
+        return MAX_TIME_TO_GO_SECONDS
+    seconds = int((remaining_capacity_ah / abs(current_a)) * 3600)
+    return max(0, min(seconds, MAX_TIME_TO_GO_SECONDS))
+
 
 class JKDbusService:
     """Expose monitor measurements; deliberately no battery-control paths."""
@@ -19,9 +30,10 @@ class JKDbusService:
         self.service = VeDbusService(self.service_name, register=False)
         self.cell_paths = []
         self.cell_count = 0
+        self.fallback_name = name
         for path, value, getter in (
             ("/Mgmt/ProcessName", __file__, None),
-            ("/Mgmt/ProcessVersion", "0.1.5", None),
+            ("/Mgmt/ProcessVersion", "0.1.6", None),
             ("/Mgmt/Connection", "Bluetooth LE JK-BMS", None),
             ("/DeviceInstance", int(instance), None),
             ("/ProductId", 0xB001, None),
@@ -32,8 +44,8 @@ class JKDbusService:
             ("/CustomName", name, None),
             ("/Soc", 0, None),
             ("/Capacity", 0.0, None),
-            ("/ConsumedAmphours", 0.0, None),
-            ("/TimeToGo", -1, None),
+            ("/ConsumedAmphours", 0.0, lambda p, v: "{:.2f}Ah".format(v)),
+            ("/TimeToGo", MAX_TIME_TO_GO_SECONDS, None),
             ("/Dc/0/Voltage", 0.0, lambda p, v: "{:.2f}V".format(v)),
             ("/Dc/0/Current", 0.0, lambda p, v: "{:.2f}A".format(v)),
             ("/Dc/0/Power", 0.0, lambda p, v: "{:.0f}W".format(v)),
@@ -47,8 +59,15 @@ class JKDbusService:
                 self.service.add_path(path, value)
             else:
                 self.service.add_path(path, value, gettextcallback=getter)
-        # Explicit registration after paths are added; VeDbusService defaults to auto-register.
         self.service.register()
+
+    def set_bms_name(self, bms_name):
+        if not bms_name:
+            return
+        def apply():
+            self.service["/CustomName"] = bms_name
+            return False
+        GLib.idle_add(apply)
 
     def _ensure_cell_paths(self, count):
         if self.cell_paths or count <= 0:
@@ -72,12 +91,10 @@ class JKDbusService:
             cells = m.cell_voltages
             self._ensure_cell_paths(len(cells))
             values = {
-                "/Connected": 1,
-                "/Soc": m.soc,
-                "/Capacity": m.full_capacity_ah,
+                "/Connected": 1, "/Soc": m.soc, "/Capacity": m.full_capacity_ah,
                 "/ConsumedAmphours": max(0.0, m.full_capacity_ah - m.remaining_capacity_ah),
-                "/Dc/0/Voltage": m.voltage,
-                "/Dc/0/Current": m.current,
+                "/TimeToGo": calculate_time_to_go_seconds(m.current, m.remaining_capacity_ah),
+                "/Dc/0/Voltage": m.voltage, "/Dc/0/Current": m.current,
                 "/Dc/0/Power": m.power,
                 "/Dc/0/Temperature": m.mos_temperature_c if m.mos_temperature_c is not None else 0.0,
                 "/System/NrOfCellsPerBattery": len(cells),
@@ -100,5 +117,6 @@ class JKDbusService:
     def set_disconnected(self):
         def apply():
             self.service["/Connected"] = 0
+            self.service["/TimeToGo"] = MAX_TIME_TO_GO_SECONDS
             return False
         GLib.idle_add(apply)

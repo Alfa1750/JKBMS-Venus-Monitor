@@ -267,3 +267,12 @@
 - Added cell-count and aggregate voltage paths: `/System/NrOfCellsPerBattery`, `/Voltages/Sum`, `/Voltages/Diff`, `/Voltages/Min`, and `/Voltages/Max`.
 - Package and SetupHelper metadata bumped to v0.1.5.
 - Not tested or installed. Runtime GUI visibility of individual cell paths remains to be verified. v0.1.4 remains unchanged; v0.1.3 remains frozen.
+
+
+## 2026-12-01 — v0.1.5 live observations; v0.1.6 planned changes
+- User reports that the v0.1.5 voltage/current rounding is visibly working (example 13.41 V / 9.88 A).
+- Individual cells still do not appear in the detail view during the user test; GUI consumption of cell paths remains to be verified.
+- Consumed Ah occasionally has too many decimal places; planned display formatting is 2 decimals.
+- TimeToGo showed a malformed display. Inspection confirmed v0.1.5 had /TimeToGo=-1 and did not update it. v0.1.6 computes seconds to empty only while discharging (current below -0.1 A), using remaining Ah and current, capped at 864000 seconds. While charging, near-zero current, unavailable capacity, or disconnected, publish 864000 seconds. This is a simple estimate to zero capacity, not a discharge-floor estimate.
+- v0.1.6 decodes JK device name from type-0x03 bytes 46..61 and updates D-Bus /CustomName, preserving configured name as fallback if no name frame is received.
+- Code and documentation only; not tested, built or installed. v0.1.4 remains unchanged; v0.1.3 remains frozen.

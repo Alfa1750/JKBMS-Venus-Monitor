@@ -249,3 +249,12 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - The user-observed results support the hypothesis that stopping recurring 0x96/0x97 polling after initial requests improves session stability. Cause is still not proven conclusively.
 - No additional test, installation, service operation or device action was performed by the assistant as part of documenting this report.
 
+
+
+## v0.1.5 user live observations and v0.1.6 plan (2026-12-01)
+- User reports that the displayed battery voltage/current rounding appears correct in Venus OS (example shown: 13.41 V and 9.88 A).
+- Individual cell voltages remain not visible in the Venus OS detail view during the user's test, despite the v0.1.5 paths being added; GUI consumption remains unresolved.
+- Consumed Ah display is sometimes shown with excessive decimal places. Planned correction: display formatting to 2 decimals only.
+- TimeToGo showed a malformed/odd display (e.g. 23h and a negative minute value). Static source inspection confirmed v0.1.5 initializes TimeToGo to -1 and never updates it. v0.1.6 now computes seconds to empty while discharging (JK current negative, threshold 0.1 A) from remaining Ah/current, bounded to 0..864000 seconds; while charging, near zero current, unavailable capacity, or disconnected, it publishes Victron's 864000-second maximum instead of an invalid sentinel. This is a simple estimate to zero capacity, not a configurable discharge-floor prediction.
+- User requests the JK-BMS transmitted device name rather than generic "JK-BMS Monitor" to distinguish units. v0.1.6 decodes name from type-0x03 device-info frame bytes 46..61 (null-terminated) and applies it to D-Bus /CustomName; fallback remains configured name if no valid name frame is received.
+- v0.1.6 static implementation prepared; no tests/build/install/service/device operation performed. v0.1.4 remains unchanged; v0.1.3 remains frozen.
