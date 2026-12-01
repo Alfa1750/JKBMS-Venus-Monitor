@@ -276,3 +276,12 @@
 - TimeToGo showed a malformed display. Inspection confirmed v0.1.5 had /TimeToGo=-1 and did not update it. v0.1.6 computes seconds to empty only while discharging (current below -0.1 A), using remaining Ah and current, capped at 864000 seconds. While charging, near-zero current, unavailable capacity, or disconnected, publish 864000 seconds. This is a simple estimate to zero capacity, not a discharge-floor estimate.
 - v0.1.6 decodes JK device name from type-0x03 bytes 46..61 and updates D-Bus /CustomName, preserving configured name as fallback if no name frame is received.
 - Code and documentation only; not tested, built or installed. v0.1.4 remains unchanged; v0.1.3 remains frozen.
+
+
+## 2026-12-01 — v0.1.6 confirmed live test
+- Installation confirmation was initially missed, leaving the Pi on v0.1.5. After the user correctly confirmed installation, D-Bus showed v0.1.6 and the GUI changes became visible.
+- GUI battery identity: **Boot 1 100Ah**.
+- Consumed Ah formatting: **42.08 Ah** (2 decimals).
+- TimeToGo display: **10d 0h**, replacing malformed negative-minute output.
+- Dedicated **Cell Voltages** page entry is visible in the GUI.
+- User confirms the v0.1.6 changes are working. Positive live validation; no assistant device operations.
