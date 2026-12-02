@@ -360,3 +360,11 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - `dbus-ble-sensors` is a protected runtime dependency for the user's Mopeka and Ruuvi sensors and must not be stopped, disabled, restarted, reconfigured or otherwise altered. The camper Pi and ESP32 BLE connection remain out of scope.
 
 - Follow-up static review: latched the observed Connected state when it is recovered by a property read (not only by signal) and after a successful Connect reply, ensuring a subsequent Connected=false signal can complete the abort lifecycle wait. This is included in the follow-up source commit; no runtime operations were performed.
+
+
+## 2026-12-02 — Do not retry Connect before BlueZ confirms disconnect
+- User-provided v0.1.7 test-Pi logs showed repeated `le-connection-abort-by-local` followed by a connection timeout. Static review of the previous retry path found that when no `Connected=True` signal arrived within five seconds and a property read still returned false, the code immediately issued another `Device1.Connect` on the same D-Bus session.
+- Compared this behavior with Bleak's BlueZ backend, which waits for the BlueZ disconnect lifecycle event before retrying after this specific error.
+- Updated `src/bluez_transport.py`: a false Connected property after the initial wait now abandons the current session instead of issuing another Connect; when Connected is observed, the transport records the active session and waits for the matching disconnect before retrying. Added explicit Connected=True/False and retry lifecycle logs. The existing bounded 25-second disconnect wait and 60-second overall connection timeout remain in place.
+- Source commit `ce9f7dffb1f82adea992892efcbcf949a582bc78` was verified and reread from GitHub. This is a static correction based on log evidence and upstream comparison; runtime behavior remains unverified.
+- No tests, builds, installations, service starts or Pi/device operations were performed. The user must install/retest on the clean test Pi. No Bluetooth services or other BLE users were disturbed.
