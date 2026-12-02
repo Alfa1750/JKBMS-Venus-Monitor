@@ -41,8 +41,8 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different Bluetooth MAC"):
             self.load_values({
                 "devices": [
-                    {"address": "AA:BB:CC:DD:EE:01"},
-                    {"address": "aa:bb:cc:dd:ee:01"},
+                    {"address": "AA:BB:CC:DD:EE:01", "instance": 0},
+                    {"address": "aa:bb:cc:dd:ee:01", "instance": 1},
                 ]
             })
 
