@@ -143,3 +143,19 @@ Therefore `ContinuousScan=0` is configured. This does not prove that all scannin
 - BlueZ local-abort lifecycle handling was committed on main as `5e4cb958d790e4380ad87e7a7480de143603c0f3`.
 - The follow-up change to abandon a session when BlueZ does not confirm Connected, rather than immediately retrying Connect in the same session, was committed on main as `ce9f7dffb1f82adea992892efcbcf949a582bc78`.
 - These are source-level corrections. The current test-Pi logs show the local abort still occurs; no successful BLE connection has yet been demonstrated.
+
+
+## Aanvullende gebruikerswaarneming — ESP32-S3 BLE-link (2026-12-02)
+
+De gebruiker verduidelijkt dat met “ESP” de **ESP32-S3 Waveshare-display** wordt bedoeld, die via BLE met de Raspberry Pi communiceert.
+
+De gebruiker meldt twee opeenvolgende, maar niet gecontroleerd gereproduceerde waarnemingen:
+
+1. Nadat de ESP32-S3 BLE-link werd losgekoppeld, begonnen de JK-BMS’en hoorbare piepjes te geven.
+2. Nadat de ESP enige tijd losgekoppeld bleef, kwamen de piepjes opnieuw.
+
+Dit is een relevante temporele aanwijzing dat de aanwezigheid of BLE-activiteit van de ESP32-S3 mogelijk samenhangt met het BLE-gedrag van de JK-BMS’en of de gedeelde `hci0`-controller. De waarneming is echter niet reproduceerbaar en er zijn geen gelijktijdige BlueZ-, HCI- of monitorlogs die aantonen wat er op dat moment gebeurde.
+
+**Interpretatiegrenzen:** de piepjes zijn niet geïdentificeerd als een specifieke JK-BMS BLE-statusmelding. We weten niet of ze wijzen op een nieuwe verbinding, een verbroken verbinding of een reconnect-poging. De waarneming bewijst niet dat de ESP de oorzaak is, noch dat de JK-BMS-monitor op dat moment een verbinding tot stand bracht. Mogelijke verklaringen blijven onder meer veranderde controllerbelasting/timing, beëindiging van andere BLE-activiteit of een toevallige BMS-gebeurtenis.
+
+**Vervolg:** behandel dit als een onbevestigde aanwijzing voor mogelijke interactie tussen de ESP32-S3 BLE-link en de JK-BMS BLE-verbindingen op de gedeelde Raspberry Pi-controller. Geen apparaten, services of Bluetooth-instellingen wijzigen om dit te reproduceren zonder voorafgaande expliciete toestemming. De bestaande veiligheidsgrenzen rond `dbus-ble-sensors`, `bluetoothd`, `hci0` en de camperinstallatie blijven ongewijzigd.
