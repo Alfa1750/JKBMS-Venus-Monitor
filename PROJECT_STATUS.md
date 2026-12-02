@@ -309,3 +309,11 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Commit: `aa1637d7ba40d7c0ae62f4bad05c470dc4a06592`. Commit metadata and updated test file were verified by rereading GitHub.
 - GitHub Actions will run again automatically on this push. The corrected suite has not yet been confirmed green. No local test command, build, install, service or device operation was run.
 - v0.1.7 remains uncleared for test-Pi installation pending a successful full test run, DeviceInstance collision checks on the target, and two-device runtime validation.
+
+
+## 2026-12-02 — GitHub Actions unit tests passing
+- GitHub Actions run #4 (`46918182700`), on code commit `aa1637d7ba40d7c0ae62f4bad05c470dc4a06592`, completed successfully on Ubuntu with Python 3.12.16.
+- All 18 discovered unit tests passed, including the seven dual-device/legacy configuration tests, JK02_32S decoder tests, frame tests and read-request tests.
+- The only code change after the initial failing run was the test-only floating-point comparison correction; decoder implementation was not changed.
+- This confirms the current unit-test suite on GitHub Actions only. It does not validate BLE concurrency, D-Bus service registration, DeviceInstance uniqueness on the target, Venus OS systemcalc/regulation behavior or package lifecycle.
+- No test Pi, camper Pi, installation, service, build or hardware operation was performed.
