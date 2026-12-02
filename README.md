@@ -18,7 +18,7 @@ New multi-device configuration uses a `devices` array. See [config.example.json]
 
 The previous v0.1.6 top-level single-device format (`address`, `adapter`, `instance`, `device_name`) remains accepted for upgrade compatibility. Do not mix the legacy fields with the new `devices` array.
 
-Bluetooth MAC addresses and DeviceInstance values must be unique within the configuration. The DeviceInstance values must also be checked against other battery services on the target Venus OS device before runtime validation.
+Bluetooth MAC addresses and DeviceInstance values must be unique within the configuration. In the new `devices` format, each `instance` must be supplied explicitly; the legacy v0.1.6 format retains its previous default. DeviceInstance values must also be unique across all battery services on the target Venus OS device, so check the existing services before choosing them. The example values are placeholders, not a claim that 0 and 1 are free on your system.
 
 ## Architecture
 
