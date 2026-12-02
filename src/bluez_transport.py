@@ -60,6 +60,11 @@ class BluezJKTransport:
         self.write_options = {}
         self._session_connected = False
         self._connect_attempted = False
+        self._device_properties_proxy = None
+        self._device_connected = False
+        self._device_connected_seen = False
+        self._device_connected_event = asyncio.Event()
+        self._device_disconnected_event = asyncio.Event()
 
     async def _proxy(self, path, interface):
         introspection = await self.bus.introspect(BLUEZ, path)
@@ -145,12 +150,7 @@ class BluezJKTransport:
             raise TimeoutError("JK peripheral not found during discovery")
 
         device = await self._proxy(self.device_path, DEVICE)
-        # Mark the attempt before awaiting the D-Bus reply. If this call is
-        # cancelled or times out, BlueZ may still be connecting in the
-        # background; Device1.Disconnect is documented to cancel that attempt.
-        self._connect_attempted = True
-        await device.call_connect()
-        self._session_connected = True
+        await self._connect_device(device)
         for _ in range(30):
             objects = await self._managed_objects()
             service_paths = [p for p, i in objects.items() if SERVICE in i and
@@ -182,6 +182,83 @@ class BluezJKTransport:
         await self.characteristic.call_write_value(build_read_request(0x96), self.write_options)
         await asyncio.sleep(0.25)
         await self.characteristic.call_write_value(build_read_request(0x97), self.write_options)
+
+    def _device_properties_changed(self, interface_name, changed, invalidated):
+        if interface_name != DEVICE or "Connected" not in changed:
+            return
+        connected = bool(self._unwrap(changed["Connected"]))
+        self._device_connected = connected
+        if connected:
+            self._device_connected_seen = True
+            self._device_connected_event.set()
+        elif self._device_connected_seen:
+            self._device_disconnected_event.set()
+
+    async def _wait_for_connect_abort_resolution(self):
+        # BlueZ may report le-connection-abort-by-local even though it briefly
+        # established the link. Match Bleak's lifecycle handling: wait for the
+        # Connected transition and, if observed, its subsequent disconnect.
+        if self._device_disconnected_event.is_set():
+            return
+
+        if not self._device_connected:
+            try:
+                await asyncio.wait_for(self._device_connected_event.wait(), timeout=5)
+            except asyncio.TimeoutError:
+                connected = await self._device_properties_proxy.call_get(DEVICE, "Connected")
+                self._device_connected = bool(self._unwrap(connected))
+                if not self._device_connected:
+                    return
+
+        if self._device_connected:
+            await asyncio.wait_for(self._device_disconnected_event.wait(), timeout=25)
+
+    async def _connect_device(self, device):
+        self._device_properties_proxy = await self._proxy(self.device_path, PROPERTIES)
+        self._device_properties_proxy.on_properties_changed(self._device_properties_changed)
+        connected = await self._device_properties_proxy.call_get(DEVICE, "Connected")
+        self._device_connected = bool(self._unwrap(connected))
+        self._device_connected_seen = self._device_connected
+
+        if self._device_connected:
+            log.info("JK peripheral %s is already connected in BlueZ; reusing the connection", self.address)
+            self._session_connected = True
+            return
+
+        for attempt in range(1, 4):
+            self._device_connected_event.clear()
+            self._device_disconnected_event.clear()
+            self._device_connected_seen = False
+            self._connect_attempted = True
+            try:
+                await device.call_connect()
+            except Exception as exc:
+                error_type = getattr(exc, "type", None)
+                error_text = getattr(exc, "text", str(exc))
+                if error_type != "org.bluez.Error.Failed" or error_text != "le-connection-abort-by-local":
+                    raise
+
+                # Do not let generic cleanup immediately Disconnect here:
+                # BlueZ may have connected and be about to emit Connected=true.
+                self._connect_attempted = False
+                log.warning(
+                    "BlueZ reported le-connection-abort-by-local for JK peripheral %s; "
+                    "checking Connected lifecycle before retry %d/3",
+                    self.address,
+                    attempt,
+                )
+                await self._wait_for_connect_abort_resolution()
+                self._device_connected = False
+                if attempt < 3:
+                    continue
+                raise TimeoutError(
+                    f"BlueZ repeatedly aborted the local LE connection for {self.address}"
+                ) from exc
+            else:
+                self._connect_attempted = False
+                self._session_connected = True
+                self._device_connected = True
+                return
 
     def _properties_changed(self, interface_name, changed, invalidated):
         # PropertiesChanged signal includes the target interface name.
@@ -215,6 +292,13 @@ class BluezJKTransport:
             await self._disconnect_session_locked()
 
     async def _disconnect_session_locked(self):
+        # Unsubscribe from Device1 lifecycle signals before disconnecting.
+        if self._device_properties_proxy is not None:
+            try:
+                self._device_properties_proxy.off_properties_changed(self._device_properties_changed)
+            except Exception:
+                pass
+            self._device_properties_proxy = None
         # Unsubscribe before disconnecting so session cleanup is explicit and repeatable.
         if self._properties_proxy is not None:
             try:
@@ -240,6 +324,10 @@ class BluezJKTransport:
         self.device_path = None
         self._session_connected = False
         self._connect_attempted = False
+        self._device_connected = False
+        self._device_connected_seen = False
+        self._device_connected_event.clear()
+        self._device_disconnected_event.clear()
         self.assembler.reset()
         if self.on_disconnect:
             self.on_disconnect()
