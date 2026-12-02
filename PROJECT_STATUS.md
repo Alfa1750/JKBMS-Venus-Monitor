@@ -327,3 +327,14 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Prepare the SetupHelper branch `v0.1.7` from the reviewed `main` head. The existing `gitHubInfo` value already points to `Alfa1750:v0.1.7`.
 - This is package preparation only. No installation or service operation is performed by the assistant. The user will perform the next installation on the designated clean test Pi.
 - Before interpreting dual-BMS results, confirm both configured `DeviceInstance` values are free among existing battery services on that test Pi. Camper production Pi remains excluded.
+
+
+## 2026-12-02 — dual-BMS BLE adapter contention and connection serialization
+- After the D-Bus service correction, the user confirmed both battery services appear in Venus OS, but both remain at zero values.
+- The user-provided service log confirms that both configured MAC addresses are loaded and attempted: `C8:47:80:1C:24:DB` and `C8:47:80:23:27:B3`.
+- Runtime errors include BlueZ `Operation already in progress` during `Device1.Connect` and `Adapter1.StartDiscovery`, a 60-second timeout during discovery, and `le-connection-abort-by-local`. This indicates contention/failure during BLE connection setup; it does not yet prove the exact source of the contention.
+- Updated `src/bluez_transport.py` on branch `v0.1.7` to serialize discovery, Device1.Connect, GATT service/characteristic discovery and notification subscription with a shared asyncio lock per adapter. The lock is released after a device's notification session is established, so the second BMS can establish its connection and both live sessions can then operate independently.
+- Source commits: `0952dc19227a9ffbdd0da7a90b09e3df85a352cb` (initial lock implementation) and `97ea9c1cd820f5655318d003db8a9fe7777234a3` (indentation normalization). Latest source was fetched again from GitHub and matched exactly.
+- This is a source-level mitigation, not runtime proof. The lock coordinates only transports inside this Python process; it cannot serialize Bluetooth operations initiated by another process.
+- The possible interaction with `VantourerDisplayBridge` has not yet been investigated. It remains a separate follow-up: inspect whether it performs discovery/scanning or connection operations on the same `hci0` adapter while JK-BMS Monitor is running.
+- No tests, builds, installations, service starts or Pi operations were performed by the assistant. The user must install/restart on the clean test Pi and provide fresh logs before the effect can be assessed.
