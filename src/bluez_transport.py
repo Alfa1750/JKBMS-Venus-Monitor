@@ -28,6 +28,19 @@ JK_SERVICE = "0000ffe0-0000-1000-8000-00805f9b34fb"
 JK_CHAR = "0000ffe1-0000-1000-8000-00805f9b34fb"
 log = logging.getLogger(__name__)
 
+# The two device workers share one asyncio event loop. BlueZ operations that
+# establish a connection are serialized per physical adapter. The lock is
+# held through failed-session cleanup, but not during healthy notifications.
+_ADAPTER_CONNECTION_LOCKS = {}
+
+
+def _adapter_connection_lock(adapter):
+    lock = _ADAPTER_CONNECTION_LOCKS.get(adapter)
+    if lock is None:
+        lock = asyncio.Lock()
+        _ADAPTER_CONNECTION_LOCKS[adapter] = lock
+    return lock
+
 
 class BluezJKTransport:
     def __init__(self, address: str, on_measurements: Callable, adapter: str = "hci0", on_disconnect: Callable | None = None, on_device_name: Callable | None = None):
@@ -76,6 +89,20 @@ class BluezJKTransport:
         return await props.call_get(interface, name)
 
     async def connect(self):
+        # Serialize the complete setup/cleanup transaction per adapter. The
+        # lock wait itself is intentionally not covered by the connection
+        # timeout: a second BMS must wait its turn, not fail while queued.
+        async with _adapter_connection_lock(self.adapter):
+            try:
+                await asyncio.wait_for(self._connect_locked(), timeout=60)
+            except asyncio.CancelledError:
+                await self._disconnect_session_locked()
+                raise
+            except Exception:
+                await self._disconnect_session_locked()
+                raise
+
+    async def _connect_locked(self):
         self.bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
         objects = await self._managed_objects()
         adapter_path = f"/org/bluez/{self.adapter}"
@@ -161,6 +188,12 @@ class BluezJKTransport:
             self.on_measurements(measurement)
 
     async def _disconnect_session(self):
+        # Cleanup uses the same adapter lock as connection setup. This prevents
+        # StopNotify/Disconnect from overlapping another worker's Connect.
+        async with _adapter_connection_lock(self.adapter):
+            await self._disconnect_session_locked()
+
+    async def _disconnect_session_locked(self):
         # Unsubscribe before disconnecting so session cleanup is explicit and repeatable.
         if self._properties_proxy is not None:
             try:
@@ -196,7 +229,7 @@ class BluezJKTransport:
     async def run(self):
         while not self._closed:
             try:
-                await asyncio.wait_for(self.connect(), timeout=60)
+                await self.connect()
                 while not self._closed:
                     await asyncio.sleep(5)
                     if self.last_valid_frame is not None and asyncio.get_running_loop().time() - self.last_valid_frame > 20:
