@@ -6,17 +6,15 @@ if [ ! -f "$CONFIG" ]; then
     mkdir -p /data/etc
     cat > "$CONFIG" <<'EOF'
 {
-  "address": "",
-  "adapter": "hci0",
-  "instance": 0,
-  "device_name": "JK-BMS Monitor"
+  "devices": []
 }
 EOF
     echo "Created configuration template at $CONFIG."
 fi
-# Avoid a runit restart loop while the operator configures the BMS MAC address.
+# Accept both the legacy top-level address and addresses inside the v0.1.7
+# devices array. Python performs full JSON and duplicate-identity validation.
 while ! grep -Eq '"address"[[:space:]]*:[[:space:]]*"[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}"' "$CONFIG"; do
-    echo "Waiting for a valid JK-BMS Bluetooth MAC address in $CONFIG..."
+    echo "Waiting for one or two valid JK-BMS Bluetooth MAC addresses in $CONFIG..."
     sleep 15
 done
 exec python3 -m src.main
