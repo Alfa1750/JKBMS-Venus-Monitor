@@ -280,8 +280,7 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 
 ## 2026-12-02 — Development baseline for v0.1.7
 - Protected recovery branch: `recovery-v0.1.6`, created from the confirmed v0.1.6 main commit `091d281641cb0a94cee7116a7b3b2effd846e19b`.
-- Development branch: `main`, starting from the same v0.1.6 baseline. Current package version remains v0.1.6 until implementation begins.
-- Next version target: v0.1.7, supporting two independently connected JK-BMS devices, each with a separate BLE transport/session, Victron D-Bus battery service, unique DeviceInstance, device name and telemetry.
+- Development branch: `main`, starting from the same v0.1.6 baseline. Package and SetupHelper metadata now identify the development version as v0.1.7.
+- The first dual-device implementation pass is recorded above and in `CHANGELOG.md`; it is static-code work and has not been runtime-validated.
 - A failure or reconnect of one device must not interrupt or cross-contaminate the other device.
-- Detailed scope and verification criteria: `V0.1.7_MULTI_BMS_PLAN.md`.
-- Planning/documentation only. No implementation, tests, builds, installs or device operations performed.
+- Detailed scope, implementation progress and remaining review items: `V0.1.7_MULTI_BMS_PLAN.md`.
