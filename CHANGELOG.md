@@ -334,3 +334,11 @@
 - The SetupHelper run gate only detects a MAC-shaped string. Full JSON and device validation remains in Python, so malformed/incomplete configuration can pass the shell gate and then fail in the application process. This remains a configuration-error/restart behavior to verify.
 - The connected GitHub tools expose workflow-run inspection but no workflow dispatch or remote test execution. The tests have not been run; no alternate/local execution environment was used.
 - v0.1.7 is not yet cleared for installation. Tests, target DeviceInstance collision checks and simultaneous two-BMS runtime validation remain outstanding.
+
+
+## 2026-12-02 — GitHub Actions configuration test workflow
+- Added `.github/workflows/tests.yml` on `main`.
+- On pushes and pull requests targeting `main`, GitHub Actions checks out the repository, sets up Python 3.12 and runs `python -m unittest discover -s tests -p "test_*.py" -v`. Manual dispatch is also enabled.
+- Workflow permissions are limited to read-only repository contents. It does not install project dependencies or interact with Venus OS, Raspberry Pi devices, BLE, D-Bus or services.
+- Workflow commit created; execution result still needs to be checked.
+- v0.1.7 is not yet cleared for test-Pi installation; target DeviceInstance collision checks and simultaneous two-BMS runtime validation remain outstanding.
