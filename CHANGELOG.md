@@ -401,3 +401,11 @@
 - **Operational constraint:** never stop, disable, restart, reconfigure or otherwise interfere with Victron `dbus-ble-sensors`; the user's Mopeka and Ruuvi sensors depend on it. Do not disturb the camper Pi or ESP32 BLE connection.
 
 - Follow-up static review latched the Connected state after a property-read recovery and successful Connect reply, so a later Connected=false signal is recognized even if the initial Connected=true signal was missed. Source-only correction; no tests or Pi operations.
+
+
+## 2026-12-02 — Wait for BlueZ disconnect before retrying local LE abort
+- User test logs showed `le-connection-abort-by-local` followed by a timeout. Static review found that a false `Connected` property after the five-second wait caused an immediate second `Device1.Connect` in the same session.
+- Compared with Bleak's BlueZ backend: after this specific error it waits for the actual disconnect lifecycle before retrying.
+- Changed the monitor to abandon the current session if BlueZ does not confirm Connected, or to wait for the observed Connected-to-disconnected transition before retrying. The transport now records confirmed connection state for safe cleanup and logs both property transitions.
+- Commit `ce9f7dffb1f82adea992892efcbcf949a582bc78` verified by fetching the commit and rereading `src/bluez_transport.py` from GitHub.
+- Static correction only; no tests, builds, installations, service starts or Pi/device operations were performed. Runtime validation is still required on the clean test Pi.
