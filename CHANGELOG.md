@@ -392,3 +392,10 @@
 - Commit `5eed372e626769bdb19967d63e037e424d49b74e`; source commit and readback verified.
 - Documentation updated on `main`. No tests, builds, installations, service starts or Pi operations were performed. Runtime behavior remains unverified; this change reduces discovery use but does not establish the root cause of Connect failures or prove the raw-HCI conflict.
 
+## 2026-12-02 — v0.1.7 BlueZ local LE abort lifecycle correction
+- Static comparison with Bleak's BlueZ backend found that our previous transport immediately entered generic cleanup after `le-connection-abort-by-local`, potentially issuing `Device1.Disconnect()` before BlueZ's connection-state transition had settled.
+- Added a Device1 `PropertiesChanged` watcher before Connect. The transport now checks the initial `Connected` property, waits for a transient connection/disconnection lifecycle on this specific BlueZ error, and retries up to three times without immediately disconnecting a possibly established link.
+- The watcher is unsubscribed during cleanup. No changes were made to D-Bus battery services, decoder, GATT characteristic handling, read-request allowlist, adapter lock or worker isolation.
+- Source commit: `5e4cb958d790e4380ad87e7a7480de143603c0f3`; commit and source readback verified on `main`.
+- No tests, builds, installations, service starts or Pi/device operations were performed. Runtime validation remains for the user on the clean test Pi only.
+- **Operational constraint:** never stop, disable, restart, reconfigure or otherwise interfere with Victron `dbus-ble-sensors`; the user's Mopeka and Ruuvi sensors depend on it. Do not disturb the camper Pi or ESP32 BLE connection.
