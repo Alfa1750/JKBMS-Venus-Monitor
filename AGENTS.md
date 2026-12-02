@@ -16,8 +16,9 @@ Create a small, standalone Venus OS application that reads a JK-BMS over Bluetoo
 - Prefer a compact Python implementation.
 - Use Victron's velib_python / VeDbusService as the initial D-Bus implementation reference.
 - Study dbus-serialbattery only as a reference for relevant D-Bus conventions and paths; it is not the codebase or dependency.
-- Keep the first version limited to one JK-BMS and essential monitoring values.
-- No MQTT, Node-RED dependency, multi-BMS support, broad BMS compatibility framework, or elaborate configuration/UI in the initial scope.
+- The confirmed v0.1.6 baseline supports one JK-BMS. Version v0.1.7 is explicitly authorized to extend this to two independent JK-BMS devices; see `V0.1.7_MULTI_BMS_PLAN.md`.
+- Keep v0.1.7 focused on exactly two BMS devices; do not introduce a broad compatibility framework or elaborate configuration/UI.
+- No MQTT, Node-RED dependency or dbus-serialbattery dependency.
 
 ## Workflow
 - Before changes, inspect the repository, branch, and current contents and read applicable project documentation.
