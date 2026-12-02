@@ -59,6 +59,7 @@ class BluezJKTransport:
         self.last_valid_frame = None
         self.write_options = {}
         self._session_connected = False
+        self._connect_attempted = False
 
     async def _proxy(self, path, interface):
         introspection = await self.bus.introspect(BLUEZ, path)
@@ -128,6 +129,10 @@ class BluezJKTransport:
                 pass
 
         device = await self._proxy(self.device_path, DEVICE)
+        # Mark the attempt before awaiting the D-Bus reply. If this call is
+        # cancelled or times out, BlueZ may still be connecting in the
+        # background; Device1.Disconnect is documented to cancel that attempt.
+        self._connect_attempted = True
         await device.call_connect()
         self._session_connected = True
         for _ in range(30):
@@ -206,7 +211,7 @@ class BluezJKTransport:
                 await self.characteristic.call_stop_notify()
             except Exception:
                 pass
-        if self.device_path and self.bus and self._session_connected:
+        if self.device_path and self.bus and (self._session_connected or self._connect_attempted):
             try:
                 device = await self._proxy(self.device_path, DEVICE)
                 await device.call_disconnect()
@@ -218,6 +223,7 @@ class BluezJKTransport:
         self.characteristic = None
         self.device_path = None
         self._session_connected = False
+        self._connect_attempted = False
         self.assembler.reset()
         if self.on_disconnect:
             self.on_disconnect()
