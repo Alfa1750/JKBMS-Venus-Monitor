@@ -303,3 +303,8 @@
 - README, project status and this plan/changelog updated. Every changed GitHub file was reread after its commit.
 - Static source work only. No tests, builds, installs, service starts or Pi/device operations were performed.
 - Remaining static review: verify the BlueZ same-adapter concurrent discovery/session behavior assumptions, D-Bus naming/DeviceInstance conventions, config error handling/restart behavior, and ensure the service lifecycle remains isolated under one-worker failure. Runtime behavior remains unverified.
+
+
+## 2026-12-02 — v0.1.7 BLE diagnostic isolation follow-up
+- Updated the BLE reconnect exception log to include the specific JK-BMS Bluetooth MAC and adapter. This makes concurrent reconnect attempts distinguishable in logs without changing connection behavior.
+- GitHub commit verified and `src/bluez_transport.py` reread. No tests or runtime operations performed.
