@@ -335,3 +335,10 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Failed setup cleanup is performed before releasing the lock. Normal session cleanup also acquires the same lock, preventing StopNotify/Disconnect from overlapping another worker's Connect/discovery setup.
 - The lock is released after notification subscription succeeds; healthy notification sessions for both BMS devices can remain active concurrently.
 - GitHub commit was confirmed and `src/bluez_transport.py` reread. No tests, builds, installations, service operations or Pi actions were performed. Runtime behavior remains unverified on the test Pi.
+
+
+## BlueZ pending Connect cancellation — 2026-12-02
+- Follow-up static review of the remaining `Operation already in progress` symptom checked the official BlueZ `org.bluez.Device1` API. It explicitly documents that `Disconnect()` can cancel a preceding `Connect()` call before its reply has arrived.
+- The transport previously set its connected flag only after `call_connect()` returned. A timeout/cancellation during that await could therefore leave a BlueZ connection attempt pending while cleanup skipped `Disconnect()`.
+- Added `_connect_attempted`, set immediately before awaiting `Device1.Connect`. Cleanup now calls `Device1.Disconnect` when either a connection succeeded or a Connect attempt had begun, then resets both flags.
+- Implemented on `main` in commit `b8c053e21c9356e92617855f067225cba7bc4657`; commit and source readback verified. This is a source-level correction, not runtime proof. No tests, builds, installations, service operations or Pi actions were performed.
