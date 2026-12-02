@@ -1,5 +1,17 @@
 # Project status
 
+## BLE/HCI connection failure investigation — 2026-12-02
+
+- Added [BLE_DIAGNOSTIC_2026-12-02.md](BLE_DIAGNOSTIC_2026-12-02.md) with the full user-provided test-Pi evidence, confirmed observations, unproven hypotheses, safety constraints and next investigation steps.
+- Current test-Pi evidence: both JK-BMS devices are visible to BlueZ with expected advertising data but report `Connected: no`; v0.1.7 registers both Victron battery services but BlueZ reports `le-connection-abort-by-local`. The updated transport abandons the session when BlueZ does not confirm Connected.
+- Kernel logs repeatedly show `hci0 link tx timeout`, unexpected HCI event `00000000`, frame reassembly errors `-84/-90`, invalid advertising data and an ACL packet for an unknown connection handle.
+- Controller identified by `hciconfig` as Cypress Semiconductor Bluetooth 5.0 over UART (`hci0`); sysfs resolves through the `ttyS0` driver path. Exact HCI UART protocol driver/firmware path is not yet identified.
+- Installed `dbus-ble-sensors` is version 0.35 and is running alongside BlueZ and the JK monitor. Its binary contains raw-HCI scan-control functions. `/data/conf/settings.xml` sets `ContinuousScan=0`; this does not establish that periodic scans are absent.
+- **Unresolved hypothesis:** raw-HCI scanner activity may interact with BlueZ on the shared controller. This is not proven. Do not stop, disable, restart or reconfigure `dbus-ble-sensors`; Mopeka and Ruuvi depend on it.
+- Next: inspect the exact v0.35 source to establish scan cadence and HCI socket lifecycle, and identify the exact controller UART protocol driver/firmware path. Continue read-only; no isolation experiment is authorized.
+- No tests, builds, installations, service operations, adapter resets or device changes were performed by the assistant.
+- This investigation does not change the v0.1.7 implementation or its package version.
+
 ## Current development state — 2026-12-02
 - Protected recovery branch `recovery-v0.1.6` remains an exact copy of the confirmed v0.1.6 commit. All v0.1.7 dual-BMS development remains on `main`.
 - The user installed v0.1.7 on the clean test Pi and configured two JK-BMS MAC addresses. The first runtime attempt failed during D-Bus service construction, before either BLE worker started.
