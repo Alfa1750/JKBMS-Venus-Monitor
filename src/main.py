@@ -43,22 +43,26 @@ def main():
 
     async def run_device(config, dbus_service):
         address = config["address"]
-        transport = BluezJKTransport(
-            address,
-            dbus_service.update,
-            config["adapter"],
-            dbus_service.set_disconnected,
-            dbus_service.set_bms_name,
-        )
-        try:
-            await transport.run()
-        except asyncio.CancelledError:
-            raise
-        except Exception:
-            # A terminal failure for one device must not stop the other BMS.
-            log.exception("BLE worker terminated for JK-BMS %s", address)
-        finally:
-            dbus_service.set_disconnected()
+        while True:
+            transport = BluezJKTransport(
+                address,
+                dbus_service.update,
+                config["adapter"],
+                dbus_service.set_disconnected,
+                dbus_service.set_bms_name,
+            )
+            try:
+                await transport.run()
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                # A terminal failure for one device must not stop the other BMS.
+                log.exception("BLE worker terminated for JK-BMS %s; restarting its transport", address)
+            finally:
+                dbus_service.set_disconnected()
+            # Also recover if run() ever returns unexpectedly instead of entering
+            # its own reconnect loop. The other device task remains unaffected.
+            await asyncio.sleep(5)
 
     async def run_all_devices():
         await asyncio.gather(
