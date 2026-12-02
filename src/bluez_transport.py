@@ -111,22 +111,38 @@ class BluezJKTransport:
         powered = await adapter.get_powered()
         if not powered:
             raise RuntimeError(f"Bluetooth adapter {self.adapter} is not powered")
-        await adapter.call_start_discovery()
-        try:
-            # Discovery is bounded; polling only ObjectManager state.
-            for _ in range(30):
-                objects = await self._managed_objects()
-                self.device_path = await self._find_device(objects)
-                if self.device_path:
-                    break
-                await asyncio.sleep(1)
-            else:
-                raise TimeoutError("JK peripheral not found during discovery")
-        finally:
+        # Prefer an existing BlueZ Device1 object. Starting discovery for a
+        # device already present in ObjectManager is unnecessary and can
+        # interfere with other BLE users of the shared adapter.
+        self.device_path = await self._find_device(objects)
+        if self.device_path:
+            log.info(
+                "JK peripheral %s already known to BlueZ as %s; skipping discovery",
+                self.address,
+                self.device_path,
+            )
+        else:
+            log.info(
+                "JK peripheral %s is not in the BlueZ cache; starting bounded discovery",
+                self.address,
+            )
+            await adapter.call_start_discovery()
             try:
-                await adapter.call_stop_discovery()
-            except Exception:
-                pass
+                # Discovery is bounded; polling only ObjectManager state.
+                for _ in range(30):
+                    objects = await self._managed_objects()
+                    self.device_path = await self._find_device(objects)
+                    if self.device_path:
+                        break
+                    await asyncio.sleep(1)
+            finally:
+                try:
+                    await adapter.call_stop_discovery()
+                except Exception:
+                    pass
+
+        if not self.device_path:
+            raise TimeoutError("JK peripheral not found during discovery")
 
         device = await self._proxy(self.device_path, DEVICE)
         # Mark the attempt before awaiting the D-Bus reply. If this call is
