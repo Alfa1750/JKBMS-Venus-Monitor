@@ -342,3 +342,9 @@
 - Workflow permissions are limited to read-only repository contents. It does not install project dependencies or interact with Venus OS, Raspberry Pi devices, BLE, D-Bus or services.
 - Workflow commit created; execution result still needs to be checked.
 - v0.1.7 is not yet cleared for test-Pi installation; target DeviceInstance collision checks and simultaneous two-BMS runtime validation remain outstanding.
+
+
+## 2026-12-02 — GitHub Actions decoder test precision correction
+- First GitHub Actions execution ran 18 tests; 17 passed and `test_decodes_values` failed due to exact equality comparisons against floating-point cell-voltage results (for example 3.3000000000000003 versus 3.3).
+- Kept decoder behavior unchanged and changed the decoder test to use approximate comparisons for cell voltages, minimum/maximum cell voltage and voltage delta.
+- Test-only commit: `aa1637d7ba40d7c0ae62f4bad05c470dc4a06592`. Awaiting the automatic GitHub Actions run for this correction; no local tests or hardware/runtime operations were performed.
