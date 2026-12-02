@@ -354,3 +354,11 @@
 - Run #4 (`46918182700`) completed successfully on code commit `aa1637d7ba40d7c0ae62f4bad05c470dc4a06592`, using Python 3.12.16.
 - All 18 unit tests passed: configuration (7), JK02_32S decoder (2), frame handling (7), and read requests (2).
 - This is automated unit-test validation only; two-device BLE runtime behavior and Venus OS/D-Bus validation remain outstanding.
+
+## 2026-12-02 — v0.1.7 first dual-BMS runtime failure and D-Bus connection correction
+- User installed v0.1.7 on the clean test Pi, configured two JK-BMS MAC addresses and observed no BMS connection beeps.
+- The service log showed a `KeyError` while constructing the second `VeDbusService`: dbus-python reported that an object-path handler for `/` was already registered. This occurred before BLE transport startup, so the lack of connection beeps was explained by a D-Bus initialization failure, not by the MAC addresses or BLE link.
+- Inspected Victron's upstream `dbus-smappee` multi-service implementation. It explicitly creates a distinct `dbus.bus.BusConnection` for each service because the default SystemBus/SessionBus helpers share a connection in-process.
+- Applied the same established pattern in `src/dbus_service.py`: each `VeDbusService` now receives a newly constructed system- or session-bus connection, while retaining deferred registration and all existing measurement paths.
+- Fix committed on `main`: `b8bcad6b6f92dec81155464835a1a08632d927fb`. Commit metadata and the changed file were fetched again from GitHub and verified.
+- Static source correction only. No tests, builds, installations, service starts or device operations were performed by the assistant. The correction still requires a package version increment and user-led installation/runtime verification on the clean test Pi.
