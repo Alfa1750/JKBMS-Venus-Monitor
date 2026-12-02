@@ -37,7 +37,7 @@ Each service has a stable MAC-derived D-Bus service name. The legacy single-devi
 - `recovery-v0.1.6`: protected copy of the user-confirmed working v0.1.6 baseline. Do not modify.
 - `main`: v0.1.7 dual-BMS development branch.
 
-See [V0.1.7_MULTI_BMS_PLAN.md](V0.1.7_MULTI_BMS_PLAN.md), [AGENTS.md](AGENTS.md), [PROJECT_STATUS.md](PROJECT_STATUS.md) and [CHANGELOG.md](CHANGELOG.md).
+See [V0.1.7_MULTI_BMS_PLAN.md](V0.1.7_MULTI_BMS_PLAN.md), [BLE_DIAGNOSTIC_2026-12-02.md](BLE_DIAGNOSTIC_2026-12-02.md) for the current unresolved BLE/HCI investigation, [AGENTS.md](AGENTS.md), [PROJECT_STATUS.md](PROJECT_STATUS.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Validation and safety
 
