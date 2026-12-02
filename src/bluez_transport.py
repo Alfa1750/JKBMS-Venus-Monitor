@@ -98,64 +98,64 @@ class BluezJKTransport:
             await self._connect_locked()
 
     async def _connect_locked(self):
-            self.bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
-            objects = await self._managed_objects()
-            adapter_path = f"/org/bluez/{self.adapter}"
-            adapter = await self._proxy(adapter_path, ADAPTER)
-            powered = await adapter.get_powered()
-            if not powered:
-                raise RuntimeError(f"Bluetooth adapter {self.adapter} is not powered")
-            await adapter.call_start_discovery()
-            try:
-                # Discovery is bounded; polling only ObjectManager state.
-                for _ in range(30):
-                    objects = await self._managed_objects()
-                    self.device_path = await self._find_device(objects)
-                    if self.device_path:
-                        break
-                    await asyncio.sleep(1)
-                else:
-                    raise TimeoutError("JK peripheral not found during discovery")
-            finally:
-                try:
-                    await adapter.call_stop_discovery()
-                except Exception:
-                    pass
-
-            device = await self._proxy(self.device_path, DEVICE)
-            await device.call_connect()
-            self._session_connected = True
+        self.bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
+        objects = await self._managed_objects()
+        adapter_path = f"/org/bluez/{self.adapter}"
+        adapter = await self._proxy(adapter_path, ADAPTER)
+        powered = await adapter.get_powered()
+        if not powered:
+            raise RuntimeError(f"Bluetooth adapter {self.adapter} is not powered")
+        await adapter.call_start_discovery()
+        try:
+            # Discovery is bounded; polling only ObjectManager state.
             for _ in range(30):
                 objects = await self._managed_objects()
-                service_paths = [p for p, i in objects.items() if SERVICE in i and
-                                 p.startswith(self.device_path + "/") and
-                                 str(self._unwrap(i[SERVICE].get("UUID", ""))).lower() == JK_SERVICE]
-                char_paths = [p for p, i in objects.items() if CHAR in i and
-                              any(p.startswith(service_path + "/") for service_path in service_paths) and
-                              str(self._unwrap(i[CHAR].get("UUID", ""))).lower() == JK_CHAR]
-                if service_paths and char_paths:
-                    self.characteristic_path = char_paths[0]
-                    self.characteristic = await self._proxy(char_paths[0], CHAR)
-                    flags = await self.characteristic.get_flags()
-                    if "notify" not in flags or not any(f in flags for f in ("write", "write-without-response")):
-                        raise RuntimeError("JK characteristic lacks expected notify/write capabilities")
-                    # BlueZ WriteValue requires command mode when only no-response writes are supported.
-                    self.write_options = {"type": "command"} if "write" not in flags else {}
+                self.device_path = await self._find_device(objects)
+                if self.device_path:
                     break
                 await asyncio.sleep(1)
             else:
-                raise TimeoutError("JK GATT service/characteristic discovery timed out")
+                raise TimeoutError("JK peripheral not found during discovery")
+        finally:
+            try:
+                await adapter.call_stop_discovery()
+            except Exception:
+                pass
 
-            char_obj = self.bus.get_proxy_object(BLUEZ, self.characteristic_path, await self.bus.introspect(BLUEZ, self.characteristic_path))
-            properties = char_obj.get_interface(PROPERTIES)
-            self._properties_proxy = properties
-            properties.on_properties_changed(self._properties_changed)
-            await self.characteristic.call_start_notify()
-            self.last_valid_frame = asyncio.get_running_loop().time()
-            # Requests are restricted by the builder; avoid overlapping writes.
-            await self.characteristic.call_write_value(build_read_request(0x96), self.write_options)
-            await asyncio.sleep(0.25)
-            await self.characteristic.call_write_value(build_read_request(0x97), self.write_options)
+        device = await self._proxy(self.device_path, DEVICE)
+        await device.call_connect()
+        self._session_connected = True
+        for _ in range(30):
+            objects = await self._managed_objects()
+            service_paths = [p for p, i in objects.items() if SERVICE in i and
+                             p.startswith(self.device_path + "/") and
+                             str(self._unwrap(i[SERVICE].get("UUID", ""))).lower() == JK_SERVICE]
+            char_paths = [p for p, i in objects.items() if CHAR in i and
+                          any(p.startswith(service_path + "/") for service_path in service_paths) and
+                          str(self._unwrap(i[CHAR].get("UUID", ""))).lower() == JK_CHAR]
+            if service_paths and char_paths:
+                self.characteristic_path = char_paths[0]
+                self.characteristic = await self._proxy(char_paths[0], CHAR)
+                flags = await self.characteristic.get_flags()
+                if "notify" not in flags or not any(f in flags for f in ("write", "write-without-response")):
+                    raise RuntimeError("JK characteristic lacks expected notify/write capabilities")
+                # BlueZ WriteValue requires command mode when only no-response writes are supported.
+                self.write_options = {"type": "command"} if "write" not in flags else {}
+                break
+            await asyncio.sleep(1)
+        else:
+            raise TimeoutError("JK GATT service/characteristic discovery timed out")
+
+        char_obj = self.bus.get_proxy_object(BLUEZ, self.characteristic_path, await self.bus.introspect(BLUEZ, self.characteristic_path))
+        properties = char_obj.get_interface(PROPERTIES)
+        self._properties_proxy = properties
+        properties.on_properties_changed(self._properties_changed)
+        await self.characteristic.call_start_notify()
+        self.last_valid_frame = asyncio.get_running_loop().time()
+        # Requests are restricted by the builder; avoid overlapping writes.
+        await self.characteristic.call_write_value(build_read_request(0x96), self.write_options)
+        await asyncio.sleep(0.25)
+        await self.characteristic.call_write_value(build_read_request(0x97), self.write_options)
 
     def _properties_changed(self, interface_name, changed, invalidated):
         # PropertiesChanged signal includes the target interface name.
