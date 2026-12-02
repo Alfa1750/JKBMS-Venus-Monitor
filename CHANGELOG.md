@@ -308,3 +308,9 @@
 ## 2026-12-02 — v0.1.7 BLE diagnostic isolation follow-up
 - Updated the BLE reconnect exception log to include the specific JK-BMS Bluetooth MAC and adapter. This makes concurrent reconnect attempts distinguishable in logs without changing connection behavior.
 - GitHub commit verified and `src/bluez_transport.py` reread. No tests or runtime operations performed.
+
+
+## 2026-12-02 — v0.1.7 per-device worker restart safeguard
+- Wrapped each configured transport in its own supervisor loop. If a transport unexpectedly returns or raises outside its internal reconnect loop, that BMS transport is recreated after a five-second delay.
+- Other BMS workers continue independently during this recovery. Cancellation still propagates normally.
+- GitHub commit verified and `src/main.py` reread. No tests or runtime operations performed.
