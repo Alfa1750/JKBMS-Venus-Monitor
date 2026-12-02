@@ -378,3 +378,9 @@
 - Failed setup cleanup and ordinary session cleanup now run while holding the same adapter lock.
 - The lock is released after successful notification subscription, allowing both JK-BMS notification sessions to remain active concurrently.
 - Commit `a14a409dbf12bd778461a7fd8068c4c6003b0c08` was verified and source reread. No tests/builds/Pi operations were performed; runtime verification remains pending.
+
+
+## 2026-12-02 — Cancel pending BlueZ Connect during cleanup
+- Official BlueZ Device1 documentation confirms `Disconnect()` can cancel a preceding `Connect()` call whose reply has not yet arrived.
+- Added explicit Connect-attempt tracking before awaiting the D-Bus method. Cleanup now attempts `Disconnect()` after an interrupted/pending Connect as well as after an established connection, then resets the state.
+- Commit `b8c053e21c9356e92617855f067225cba7bc4657` verified by fetching the commit and rereading `src/bluez_transport.py`. No tests, builds, installations or device operations were performed.
