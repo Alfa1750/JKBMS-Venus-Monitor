@@ -11,6 +11,13 @@
 - See `V0.1.7_MULTI_BMS_PLAN.md` for implementation details and remaining review items.
 
 
+## BLE cached-device discovery correction — 2026-12-02
+- User-provided read-only BlueZ diagnostics on the Venus OS 3.85 test Pi showed `hci0 Discovering=False` while both configured JK-BMS addresses already existed as `org.bluez.Device1` objects under `/org/bluez/hci0/`, both disconnected and advertising the JK service UUID.
+- Static review confirmed `src/bluez_transport.py` previously called `Adapter1.StartDiscovery` unconditionally, even when the target Device1 object was already present.
+- Updated `main` to use the matching adapter-scoped cached Device1 object directly. Bounded discovery is now a fallback only when the target is absent; the existing adapter lock, Connect tracking, cleanup and GATT setup remain unchanged. Added log messages to distinguish cache-hit and discovery-fallback paths.
+- Commit `5eed372e626769bdb19967d63e037e424d49b74e` verified and `src/bluez_transport.py` reread from GitHub. No tests, builds, installations, service starts or Pi operations were performed. Runtime effect is unverified.
+- This reduces unnecessary BlueZ discovery requests but does not prove or eliminate the suspected raw-HCI interaction with `dbus-ble-sensors`, nor does it establish that `Device1.Connect` will now succeed.
+
 ## Goal
 Standalone Venus OS monitor for up to two JK-BMS devices (JK02_32S initially), each reading BLE and publishing monitoring data through its own Victron battery D-Bus service.
 
@@ -328,13 +335,26 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - This is package preparation only. No installation or service operation is performed by the assistant. The user will perform the next installation on the designated clean test Pi.
 - Before interpreting dual-BMS results, confirm both configured `DeviceInstance` values are free among existing battery services on that test Pi. Camper production Pi remains excluded.
 
+## BLE connection lifecycle correction — 2026-12-02
+- Reconciled the active development branch: the earlier adapter-lock implementation existed on branch `v0.1.7`, but was absent from `main`. Per the user's workflow decision, `main` is the sole active development branch for version 0.1.7; the protected `recovery-v0.1.6` remains untouched.
+- On `main`, commit `a14a409dbf12bd778461a7fd8068c4c6003b0c08` adds a per-adapter asyncio lock around connection setup and session cleanup.
+- The 60-second timeout now applies to connection setup only after the worker acquires the adapter lock. Waiting for the other BMS worker's turn no longer consumes that connection timeout.
+- Failed setup cleanup is performed before releasing the lock. Normal session cleanup also acquires the same lock, preventing StopNotify/Disconnect from overlapping another worker's Connect/discovery setup.
+- The lock is released after notification subscription succeeds; healthy notification sessions for both BMS devices can remain active concurrently.
+- GitHub commit was confirmed and `src/bluez_transport.py` reread. No tests, builds, installations, service operations or Pi actions were performed. Runtime behavior remains unverified on the test Pi.
 
-## 2026-12-02 — dual-BMS BLE adapter contention and connection serialization
-- After the D-Bus service correction, the user confirmed both battery services appear in Venus OS, but both remain at zero values.
-- The user-provided service log confirms that both configured MAC addresses are loaded and attempted: `C8:47:80:1C:24:DB` and `C8:47:80:23:27:B3`.
-- Runtime errors include BlueZ `Operation already in progress` during `Device1.Connect` and `Adapter1.StartDiscovery`, a 60-second timeout during discovery, and `le-connection-abort-by-local`. This indicates contention/failure during BLE connection setup; it does not yet prove the exact source of the contention.
-- Updated `src/bluez_transport.py` on branch `v0.1.7` to serialize discovery, Device1.Connect, GATT service/characteristic discovery and notification subscription with a shared asyncio lock per adapter. The lock is released after a device's notification session is established, so the second BMS can establish its connection and both live sessions can then operate independently.
-- Source commits: `0952dc19227a9ffbdd0da7a90b09e3df85a352cb` (initial lock implementation) and `97ea9c1cd820f5655318d003db8a9fe7777234a3` (indentation normalization). Latest source was fetched again from GitHub and matched exactly.
-- This is a source-level mitigation, not runtime proof. The lock coordinates only transports inside this Python process; it cannot serialize Bluetooth operations initiated by another process.
-- The possible interaction with `VantourerDisplayBridge` has not yet been investigated. It remains a separate follow-up: inspect whether it performs discovery/scanning or connection operations on the same `hci0` adapter while JK-BMS Monitor is running.
-- No tests, builds, installations, service starts or Pi operations were performed by the assistant. The user must install/restart on the clean test Pi and provide fresh logs before the effect can be assessed.
+
+## BlueZ pending Connect cancellation — 2026-12-02
+- Follow-up static review of the remaining `Operation already in progress` symptom checked the official BlueZ `org.bluez.Device1` API. It explicitly documents that `Disconnect()` can cancel a preceding `Connect()` call before its reply has arrived.
+- The transport previously set its connected flag only after `call_connect()` returned. A timeout/cancellation during that await could therefore leave a BlueZ connection attempt pending while cleanup skipped `Disconnect()`.
+- Added `_connect_attempted`, set immediately before awaiting `Device1.Connect`. Cleanup now calls `Device1.Disconnect` when either a connection succeeded or a Connect attempt had begun, then resets both flags.
+- Implemented on `main` in commit `b8c053e21c9356e92617855f067225cba7bc4657`; commit and source readback verified. This is a source-level correction, not runtime proof. No tests, builds, installations, service operations or Pi actions were performed.
+
+## 2026-12-02 — BlueZ local LE connection-abort lifecycle handling
+- Static comparison with Bleak's BlueZ backend identified an important lifecycle difference: Bleak subscribes to Device1 connection-state changes before Connect and, for `le-connection-abort-by-local`, waits for the connection/disconnection lifecycle before retrying instead of immediately issuing Disconnect.
+- Updated `src/bluez_transport.py` on `main` to subscribe to Device1 PropertiesChanged before connecting, inspect the initial Connected state, and recognize the exact BlueZ error name/text using dbus-fast's documented DBusError `type` and `text` attributes.
+- For this specific error, the transport no longer marks the pending attempt for generic Disconnect cleanup. It waits up to 5 seconds for a Connected transition, checks the current property if no transition arrives, and if a connection was observed waits up to 25 seconds for its disconnect before retrying. The bounded inner retry count is three; the existing outer reconnect loop remains.
+- Device1 signal subscription is removed during session cleanup. Existing per-adapter serialization, cached-device preference, GATT notification flow, JK read-request allowlist, and independent device workers remain unchanged.
+- Commit `5e4cb958d790e4380ad87e7a7480de143603c0f3` created on `main`; source file was fetched again and the new watcher/error handling was verified by readback.
+- Static change only. No tests, builds, installations, service starts or Pi/device operations were performed. The runtime effect on Venus OS 3.85 / BlueZ 5.72 remains unverified.
+- `dbus-ble-sensors` is a protected runtime dependency for the user's Mopeka and Ruuvi sensors and must not be stopped, disabled, restarted, reconfigured or otherwise altered. The camper Pi and ESP32 BLE connection remain out of scope.
