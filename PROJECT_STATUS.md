@@ -2,7 +2,7 @@
 
 ## Current development state — 2026-12-02
 - Protected recovery branch `recovery-v0.1.6` remains an exact copy of the confirmed v0.1.6 commit. All v0.1.7 work is on `main`.
-- v0.1.7 dual-device implementation has started: validated one-or-two-device configuration with legacy single-device compatibility, per-device D-Bus service identities, a shared asyncio supervisor with isolated BLE transport workers, and updated SetupHelper startup gating.
+- v0.1.7 dual-device implementation has started: validated one-or-two-device configuration with legacy single-device compatibility, per-device D-Bus service identities, a shared asyncio supervisor with isolated BLE transport workers and per-device restart handling, and updated SetupHelper startup gating.
 - Package and D-Bus ProcessVersion metadata are set to 0.1.7.
 - This is static implementation only. No tests, builds, installations, service starts or device operations have been performed. Runtime validation on the clean test Pi remains pending explicit user approval.
 - See `V0.1.7_MULTI_BMS_PLAN.md` for current implementation details and remaining review items.
