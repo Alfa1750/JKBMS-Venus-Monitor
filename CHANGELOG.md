@@ -348,3 +348,9 @@
 - First GitHub Actions execution ran 18 tests; 17 passed and `test_decodes_values` failed due to exact equality comparisons against floating-point cell-voltage results (for example 3.3000000000000003 versus 3.3).
 - Kept decoder behavior unchanged and changed the decoder test to use approximate comparisons for cell voltages, minimum/maximum cell voltage and voltage delta.
 - Test-only commit: `aa1637d7ba40d7c0ae62f4bad05c470dc4a06592`. Awaiting the automatic GitHub Actions run for this correction; no local tests or hardware/runtime operations were performed.
+
+
+## 2026-12-02 — GitHub Actions unit-test suite passes
+- Run #4 (`46918182700`) completed successfully on code commit `aa1637d7ba40d7c0ae62f4bad05c470dc4a06592`, using Python 3.12.16.
+- All 18 unit tests passed: configuration (7), JK02_32S decoder (2), frame handling (7), and read requests (2).
+- This is automated unit-test validation only; two-device BLE runtime behavior and Venus OS/D-Bus validation remain outstanding.
