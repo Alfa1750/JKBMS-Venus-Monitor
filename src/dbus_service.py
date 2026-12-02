@@ -24,16 +24,16 @@ def calculate_time_to_go_seconds(current_a, remaining_capacity_ah):
 class JKDbusService:
     """Expose monitor measurements; deliberately no battery-control paths."""
 
-    def __init__(self, instance=0, name="JK-BMS Monitor"):
+    def __init__(self, instance=0, name="JK-BMS Monitor", service_name="com.victronenergy.battery.jkbmsmon"):
         DBusGMainLoop(set_as_default=True)
-        self.service_name = "com.victronenergy.battery.jkbmsmon"
+        self.service_name = service_name
         self.service = VeDbusService(self.service_name, register=False)
         self.cell_paths = []
         self.cell_count = 0
         self.fallback_name = name
         for path, value, getter in (
             ("/Mgmt/ProcessName", __file__, None),
-            ("/Mgmt/ProcessVersion", "0.1.6", None),
+            ("/Mgmt/ProcessVersion", "0.1.7", None),
             ("/Mgmt/Connection", "Bluetooth LE JK-BMS", None),
             ("/DeviceInstance", int(instance), None),
             ("/ProductId", 0xB001, None),
