@@ -301,3 +301,11 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Uses GitHub-hosted Ubuntu with Python 3.12 and read-only repository contents permission. It does not install project/runtime dependencies, access a Raspberry Pi, start services, or perform hardware operations.
 - Workflow file committed; execution result is pending GitHub Actions.
 - Do not install v0.1.7 until the workflow result is green and the target DeviceInstance values are checked on the clean test Pi. Simultaneous BLE/runtime validation remains a separate user-led step.
+
+
+## 2026-12-02 — GitHub Actions first test result and float assertion correction
+- The first complete GitHub Actions run executed 18 unit tests: all seven configuration tests and the frame/request tests passed; one decoder test failed because it compared decimal floating-point cell voltages and derived min/max/delta values with exact equality.
+- The decoder's calculations were left unchanged. Updated only `tests/test_jk02_32s.py` to use `assertAlmostEqual` for the decimal cell-voltage values and their derived min/max/delta values, matching normal binary floating-point representation.
+- Commit: `aa1637d7ba40d7c0ae62f4bad05c470dc4a06592`. Commit metadata and updated test file were verified by rereading GitHub.
+- GitHub Actions will run again automatically on this push. The corrected suite has not yet been confirmed green. No local test command, build, install, service or device operation was run.
+- v0.1.7 remains uncleared for test-Pi installation pending a successful full test run, DeviceInstance collision checks on the target, and two-device runtime validation.
