@@ -293,3 +293,11 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - The SetupHelper shell gate is deliberately only a MAC-shape check; full JSON/device validation remains in Python. A malformed or incomplete config can therefore reach Python, fail validation and be restarted by the service supervisor. This is a configuration-error/logging concern, not proof of valid configuration.
 - No GitHub Actions workflow-dispatch or remote test-execution action is available through the connected GitHub tools. The unittest suite has therefore not been executed; no local/alternate execution environment was used.
 - Remaining before installation: execute the tests in an authorized environment, check DeviceInstance values against all battery services on the test Pi, then perform the user-led dual-BMS runtime validation. Do not install v0.1.7 yet.
+
+
+## v0.1.7 GitHub Actions test workflow — 2026-12-02
+- Added `.github/workflows/tests.yml` on `main`.
+- The workflow runs the repository's Python unittest discovery for `tests/test_*.py` on pushes and pull requests targeting `main`, and supports manual dispatch.
+- Uses GitHub-hosted Ubuntu with Python 3.12 and read-only repository contents permission. It does not install project/runtime dependencies, access a Raspberry Pi, start services, or perform hardware operations.
+- Workflow file committed; execution result is pending GitHub Actions.
+- Do not install v0.1.7 until the workflow result is green and the target DeviceInstance values are checked on the clean test Pi. Simultaneous BLE/runtime validation remains a separate user-led step.
