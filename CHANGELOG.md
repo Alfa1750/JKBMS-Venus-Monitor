@@ -370,3 +370,11 @@
 - Prepare branch `v0.1.7` from the reviewed `main` head so the existing `gitHubInfo` value `Alfa1750:v0.1.7` resolves to the corrective package.
 - Package preparation only: no installation, service start, build or Pi operation performed by the assistant. The user will install on the clean test Pi.
 - The D-Bus correction is not runtime-validated. Confirm configured DeviceInstance values do not collide with existing battery services on the test Pi before interpreting the dual-BMS test.
+
+## 2026-12-02 — BLE connection lifecycle serialization on main
+- Reconciled branch state: the adapter-lock correction previously existed on `v0.1.7` but was absent from `main`. Continued all active v0.1.7 development on `main`, as directed by the user.
+- Added a per-adapter asyncio lock covering connection setup and cleanup.
+- Moved the 60-second timeout inside the lock so time spent waiting for the other BMS worker does not count as a failed connection attempt.
+- Failed setup cleanup and ordinary session cleanup now run while holding the same adapter lock.
+- The lock is released after successful notification subscription, allowing both JK-BMS notification sessions to remain active concurrently.
+- Commit `a14a409dbf12bd778461a7fd8068c4c6003b0c08` was verified and source reread. No tests/builds/Pi operations were performed; runtime verification remains pending.
