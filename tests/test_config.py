@@ -55,6 +55,15 @@ class ConfigTests(unittest.TestCase):
                 ]
             })
 
+    def test_requires_explicit_instances_for_new_devices_config(self):
+        with self.assertRaisesRegex(ValueError, "set explicitly"):
+            self.load_values({
+                "devices": [
+                    {"address": "AA:BB:CC:DD:EE:01"},
+                    {"address": "AA:BB:CC:DD:EE:02", "instance": 1},
+                ]
+            })
+
     def test_rejects_empty_or_more_than_two_devices(self):
         for devices in ([], [{ "address": "AA:BB:CC:DD:EE:01" }] * 3):
             with self.subTest(devices=devices):
