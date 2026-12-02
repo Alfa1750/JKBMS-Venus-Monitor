@@ -285,3 +285,10 @@
 - TimeToGo display: **10d 0h**, replacing malformed negative-minute output.
 - Dedicated **Cell Voltages** page entry is visible in the GUI.
 - User confirms the v0.1.6 changes are working. Positive live validation; no assistant device operations.
+
+
+## 2026-12-02 — v0.1.6 protected; v0.1.7 dual-BMS development started
+- Created branch `recovery-v0.1.6` directly from the confirmed v0.1.6 main commit before development planning. This branch is the protected recovery baseline; do not modify it.
+- Main remains based on the same v0.1.6 source and is designated for v0.1.7 development.
+- Added `V0.1.7_MULTI_BMS_PLAN.md` defining the scope: two independent JK-BMS BLE sessions and D-Bus battery services, unique DeviceInstances, per-device identity/telemetry/reconnect isolation, and preservation of read-only monitoring.
+- No runtime source code has been changed for v0.1.7. No tests, builds, installs, service starts or device operations were performed.
