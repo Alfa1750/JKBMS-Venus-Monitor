@@ -28,9 +28,9 @@ JK_SERVICE = "0000ffe0-0000-1000-8000-00805f9b34fb"
 JK_CHAR = "0000ffe1-0000-1000-8000-00805f9b34fb"
 log = logging.getLogger(__name__)
 
-# All transports in this process share one asyncio event loop. Serialize BLE
-# connection setup per adapter: BlueZ can reject overlapping discovery/connect
-# operations on the same controller with org.bluez.Error.InProgress.
+# The two device workers share one asyncio event loop. BlueZ operations that
+# establish a connection are serialized per physical adapter. The lock is
+# held through failed-session cleanup, but not during healthy notifications.
 _ADAPTER_CONNECTION_LOCKS = {}
 
 
@@ -40,7 +40,6 @@ def _adapter_connection_lock(adapter):
         lock = asyncio.Lock()
         _ADAPTER_CONNECTION_LOCKS[adapter] = lock
     return lock
-
 
 
 class BluezJKTransport:
@@ -60,6 +59,12 @@ class BluezJKTransport:
         self.last_valid_frame = None
         self.write_options = {}
         self._session_connected = False
+        self._connect_attempted = False
+        self._device_properties_proxy = None
+        self._device_connected = False
+        self._device_connected_seen = False
+        self._device_connected_event = asyncio.Event()
+        self._device_disconnected_event = asyncio.Event()
 
     async def _proxy(self, path, interface):
         introspection = await self.bus.introspect(BLUEZ, path)
@@ -90,12 +95,18 @@ class BluezJKTransport:
         return await props.call_get(interface, name)
 
     async def connect(self):
-        # Keep discovery, Device1.Connect, GATT discovery and notification
-        # subscription inside one per-adapter critical section. Once this
-        # method returns, the live notification session is independent and
-        # the next BMS may establish its connection on the same adapter.
+        # Serialize the complete setup/cleanup transaction per adapter. The
+        # lock wait itself is intentionally not covered by the connection
+        # timeout: a second BMS must wait its turn, not fail while queued.
         async with _adapter_connection_lock(self.adapter):
-            await self._connect_locked()
+            try:
+                await asyncio.wait_for(self._connect_locked(), timeout=60)
+            except asyncio.CancelledError:
+                await self._disconnect_session_locked()
+                raise
+            except Exception:
+                await self._disconnect_session_locked()
+                raise
 
     async def _connect_locked(self):
         self.bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
@@ -105,26 +116,41 @@ class BluezJKTransport:
         powered = await adapter.get_powered()
         if not powered:
             raise RuntimeError(f"Bluetooth adapter {self.adapter} is not powered")
-        await adapter.call_start_discovery()
-        try:
-            # Discovery is bounded; polling only ObjectManager state.
-            for _ in range(30):
-                objects = await self._managed_objects()
-                self.device_path = await self._find_device(objects)
-                if self.device_path:
-                    break
-                await asyncio.sleep(1)
-            else:
-                raise TimeoutError("JK peripheral not found during discovery")
-        finally:
+        # Prefer an existing BlueZ Device1 object. Starting discovery for a
+        # device already present in ObjectManager is unnecessary and can
+        # interfere with other BLE users of the shared adapter.
+        self.device_path = await self._find_device(objects)
+        if self.device_path:
+            log.info(
+                "JK peripheral %s already known to BlueZ as %s; skipping discovery",
+                self.address,
+                self.device_path,
+            )
+        else:
+            log.info(
+                "JK peripheral %s is not in the BlueZ cache; starting bounded discovery",
+                self.address,
+            )
+            await adapter.call_start_discovery()
             try:
-                await adapter.call_stop_discovery()
-            except Exception:
-                pass
+                # Discovery is bounded; polling only ObjectManager state.
+                for _ in range(30):
+                    objects = await self._managed_objects()
+                    self.device_path = await self._find_device(objects)
+                    if self.device_path:
+                        break
+                    await asyncio.sleep(1)
+            finally:
+                try:
+                    await adapter.call_stop_discovery()
+                except Exception:
+                    pass
+
+        if not self.device_path:
+            raise TimeoutError("JK peripheral not found during discovery")
 
         device = await self._proxy(self.device_path, DEVICE)
-        await device.call_connect()
-        self._session_connected = True
+        await self._connect_device(device)
         for _ in range(30):
             objects = await self._managed_objects()
             service_paths = [p for p, i in objects.items() if SERVICE in i and
@@ -157,6 +183,83 @@ class BluezJKTransport:
         await asyncio.sleep(0.25)
         await self.characteristic.call_write_value(build_read_request(0x97), self.write_options)
 
+    def _device_properties_changed(self, interface_name, changed, invalidated):
+        if interface_name != DEVICE or "Connected" not in changed:
+            return
+        connected = bool(self._unwrap(changed["Connected"]))
+        self._device_connected = connected
+        if connected:
+            self._device_connected_seen = True
+            self._device_connected_event.set()
+        elif self._device_connected_seen:
+            self._device_disconnected_event.set()
+
+    async def _wait_for_connect_abort_resolution(self):
+        # BlueZ may report le-connection-abort-by-local even though it briefly
+        # established the link. Match Bleak's lifecycle handling: wait for the
+        # Connected transition and, if observed, its subsequent disconnect.
+        if self._device_disconnected_event.is_set():
+            return
+
+        if not self._device_connected:
+            try:
+                await asyncio.wait_for(self._device_connected_event.wait(), timeout=5)
+            except asyncio.TimeoutError:
+                connected = await self._device_properties_proxy.call_get(DEVICE, "Connected")
+                self._device_connected = bool(self._unwrap(connected))
+                if not self._device_connected:
+                    return
+
+        if self._device_connected:
+            await asyncio.wait_for(self._device_disconnected_event.wait(), timeout=25)
+
+    async def _connect_device(self, device):
+        self._device_properties_proxy = await self._proxy(self.device_path, PROPERTIES)
+        self._device_properties_proxy.on_properties_changed(self._device_properties_changed)
+        connected = await self._device_properties_proxy.call_get(DEVICE, "Connected")
+        self._device_connected = bool(self._unwrap(connected))
+        self._device_connected_seen = self._device_connected
+
+        if self._device_connected:
+            log.info("JK peripheral %s is already connected in BlueZ; reusing the connection", self.address)
+            self._session_connected = True
+            return
+
+        for attempt in range(1, 4):
+            self._device_connected_event.clear()
+            self._device_disconnected_event.clear()
+            self._device_connected_seen = False
+            self._connect_attempted = True
+            try:
+                await device.call_connect()
+            except Exception as exc:
+                error_type = getattr(exc, "type", None)
+                error_text = getattr(exc, "text", str(exc))
+                if error_type != "org.bluez.Error.Failed" or error_text != "le-connection-abort-by-local":
+                    raise
+
+                # Do not let generic cleanup immediately Disconnect here:
+                # BlueZ may have connected and be about to emit Connected=true.
+                self._connect_attempted = False
+                log.warning(
+                    "BlueZ reported le-connection-abort-by-local for JK peripheral %s; "
+                    "checking Connected lifecycle before retry %d/3",
+                    self.address,
+                    attempt,
+                )
+                await self._wait_for_connect_abort_resolution()
+                self._device_connected = False
+                if attempt < 3:
+                    continue
+                raise TimeoutError(
+                    f"BlueZ repeatedly aborted the local LE connection for {self.address}"
+                ) from exc
+            else:
+                self._connect_attempted = False
+                self._session_connected = True
+                self._device_connected = True
+                return
+
     def _properties_changed(self, interface_name, changed, invalidated):
         # PropertiesChanged signal includes the target interface name.
         if interface_name != CHAR or "Value" not in changed:
@@ -183,6 +286,19 @@ class BluezJKTransport:
             self.on_measurements(measurement)
 
     async def _disconnect_session(self):
+        # Cleanup uses the same adapter lock as connection setup. This prevents
+        # StopNotify/Disconnect from overlapping another worker's Connect.
+        async with _adapter_connection_lock(self.adapter):
+            await self._disconnect_session_locked()
+
+    async def _disconnect_session_locked(self):
+        # Unsubscribe from Device1 lifecycle signals before disconnecting.
+        if self._device_properties_proxy is not None:
+            try:
+                self._device_properties_proxy.off_properties_changed(self._device_properties_changed)
+            except Exception:
+                pass
+            self._device_properties_proxy = None
         # Unsubscribe before disconnecting so session cleanup is explicit and repeatable.
         if self._properties_proxy is not None:
             try:
@@ -195,7 +311,7 @@ class BluezJKTransport:
                 await self.characteristic.call_stop_notify()
             except Exception:
                 pass
-        if self.device_path and self.bus and self._session_connected:
+        if self.device_path and self.bus and (self._session_connected or self._connect_attempted):
             try:
                 device = await self._proxy(self.device_path, DEVICE)
                 await device.call_disconnect()
@@ -207,6 +323,11 @@ class BluezJKTransport:
         self.characteristic = None
         self.device_path = None
         self._session_connected = False
+        self._connect_attempted = False
+        self._device_connected = False
+        self._device_connected_seen = False
+        self._device_connected_event.clear()
+        self._device_disconnected_event.clear()
         self.assembler.reset()
         if self.on_disconnect:
             self.on_disconnect()
@@ -218,7 +339,7 @@ class BluezJKTransport:
     async def run(self):
         while not self._closed:
             try:
-                await asyncio.wait_for(self.connect(), timeout=60)
+                await self.connect()
                 while not self._closed:
                     await asyncio.sleep(5)
                     if self.last_valid_frame is not None and asyncio.get_running_loop().time() - self.last_valid_frame > 20:
