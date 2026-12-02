@@ -370,3 +370,10 @@
 - Prepare branch `v0.1.7` from the reviewed `main` head so the existing `gitHubInfo` value `Alfa1750:v0.1.7` resolves to the corrective package.
 - Package preparation only: no installation, service start, build or Pi operation performed by the assistant. The user will install on the clean test Pi.
 - The D-Bus correction is not runtime-validated. Confirm configured DeviceInstance values do not collide with existing battery services on the test Pi before interpreting the dual-BMS test.
+
+
+## 2026-12-02 — v0.1.7 BLE connection setup serialized per adapter
+- User-provided runtime logs show both JK-BMS MAC addresses are attempted, but BlueZ reports `Operation already in progress` during connection/discovery, discovery timeouts and `le-connection-abort-by-local`.
+- Added a shared per-adapter asyncio lock in `src/bluez_transport.py`. Each connection attempt now serializes discovery, Device1.Connect, GATT discovery and notification subscription for its adapter. The lock is released after notification setup so both established BLE sessions can remain active concurrently.
+- Changes committed on `v0.1.7`: `0952dc19227a9ffbdd0da7a90b09e3df85a352cb` and `97ea9c1cd820f5655318d003db8a9fe7777234a3`; source readback verified.
+- Static change only; no tests or Pi operations performed. This lock only coordinates this application's own workers. Possible interaction with the separate VantourerDisplayBridge process remains to be checked afterward.
