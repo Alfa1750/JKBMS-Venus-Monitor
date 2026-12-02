@@ -32,3 +32,10 @@ Create a small, standalone Venus OS application that reads a JK-BMS over Bluetoo
 - **Do not modify version 0.1.3 in any way.** Treat its release code/package state as immutable; it is the known-working fallback.
 - All future development and changes must start as version **0.1.4 or later**, never overwrite or amend 0.1.3.
 - The 0.1.3 limitation is repeated BLE disconnect/reconnect cycles (with repeated audible BMS connection beeps). This is the issue to investigate and solve in later versions.
+
+
+## Version 0.1.6 protection and v0.1.7 scope
+- Branch `recovery-v0.1.6` is the protected recovery baseline. Never commit changes to it.
+- All v0.1.7 development takes place on `main`, starting from the exact v0.1.6 baseline.
+- v0.1.7 is authorized to support two independent JK-BMS devices. Preserve all existing read-only and safety boundaries.
+- Follow `V0.1.7_MULTI_BMS_PLAN.md` for required isolation, unique D-Bus identities/instances and validation criteria.
