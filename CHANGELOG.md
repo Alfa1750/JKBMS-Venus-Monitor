@@ -292,3 +292,14 @@
 - Main remains based on the same v0.1.6 source and is designated for v0.1.7 development.
 - Added `V0.1.7_MULTI_BMS_PLAN.md` defining the scope: two independent JK-BMS BLE sessions and D-Bus battery services, unique DeviceInstances, per-device identity/telemetry/reconnect isolation, and preservation of read-only monitoring.
 - No runtime source code has been changed for v0.1.7. No tests, builds, installs, service starts or device operations were performed.
+
+
+## 2026-12-02 — v0.1.7 dual-device implementation pass 1
+- `src/config.py` now accepts a `devices` array with one or two independently validated BMS entries. Bluetooth MAC addresses and DeviceInstance values must be unique. Existing v0.1.6 top-level single-device configuration remains supported and is normalized as one device.
+- `src/dbus_service.py` accepts a configurable service name and reports ProcessVersion 0.1.7. Measurement paths and read-only behavior remain unchanged.
+- `src/main.py` registers one D-Bus service per configured BMS and supervises independent transport objects/tasks under one asyncio event loop. A terminal worker failure is isolated from the other BMS; normal transport reconnect behavior remains in `BluezJKTransport`.
+- Multi-device D-Bus service names use a stable suffix derived from the Bluetooth MAC. Legacy single-device configuration retains the existing service name.
+- SetupHelper run script now waits for at least one valid MAC in either legacy or multi-device JSON. The new example config shows two BMS entries with distinct instances. Package metadata is set to v0.1.7.
+- README, project status and this plan/changelog updated. Every changed GitHub file was reread after its commit.
+- Static source work only. No tests, builds, installs, service starts or Pi/device operations were performed.
+- Remaining static review: verify the BlueZ same-adapter concurrent discovery/session behavior assumptions, D-Bus naming/DeviceInstance conventions, config error handling/restart behavior, and ensure the service lifecycle remains isolated under one-worker failure. Runtime behavior remains unverified.
