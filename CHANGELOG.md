@@ -314,3 +314,8 @@
 - Wrapped each configured transport in its own supervisor loop. If a transport unexpectedly returns or raises outside its internal reconnect loop, that BMS transport is recreated after a five-second delay.
 - Other BMS workers continue independently during this recovery. Cancellation still propagates normally.
 - GitHub commit verified and `src/main.py` reread. No tests or runtime operations performed.
+
+
+## 2026-12-02 — v0.1.7 configuration test coverage added
+- Added `tests/test_config.py` covering legacy v0.1.6 configuration compatibility, two-device configuration, duplicate Bluetooth MAC rejection, duplicate DeviceInstance rejection, invalid device counts and mixed-format rejection.
+- Tests were added but deliberately not executed. User approval is required before running tests.
