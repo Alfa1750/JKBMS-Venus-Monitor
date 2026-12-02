@@ -1,6 +1,16 @@
 {
-  "address": "AA:BB:CC:DD:EE:FF",
-  "adapter": "hci0",
-  "instance": 0,
-  "device_name": "JK-BMS Monitor"
+  "devices": [
+    {
+      "address": "AA:BB:CC:DD:EE:01",
+      "adapter": "hci0",
+      "instance": 0,
+      "device_name": "JK-BMS 1"
+    },
+    {
+      "address": "AA:BB:CC:DD:EE:02",
+      "adapter": "hci0",
+      "instance": 1,
+      "device_name": "JK-BMS 2"
+    }
+  ]
 }
