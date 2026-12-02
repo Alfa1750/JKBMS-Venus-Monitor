@@ -380,3 +380,11 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Updated `src/bluez_transport.py`: a false Connected property after the initial wait now abandons the current session instead of issuing another Connect; when Connected is observed, the transport records the active session and waits for the matching disconnect before retrying. Added explicit Connected=True/False and retry lifecycle logs. The existing bounded 25-second disconnect wait and 60-second overall connection timeout remain in place.
 - Source commit `ce9f7dffb1f82adea992892efcbcf949a582bc78` was verified and reread from GitHub. This is a static correction based on log evidence and upstream comparison; runtime behavior remains unverified.
 - No tests, builds, installations, service starts or Pi/device operations were performed. The user must install/retest on the clean test Pi. No Bluetooth services or other BLE users were disturbed.
+
+
+## Aanvullende BLE-waarneming: ESP32-S3 losgekoppeld — 2026-12-02
+- De gebruiker bevestigt dat de eerder genoemde ESP de ESP32-S3 Waveshare-display is die via BLE met de Raspberry Pi communiceert.
+- Na het loskoppelen van deze ESP begonnen de JK-BMS’en hoorbaar te piepen; nadat de ESP enige tijd losgekoppeld bleef, kwamen de piepjes opnieuw.
+- Dit is een niet-gecontroleerde, niet-reproduceerbare temporele aanwijzing voor mogelijke interactie tussen de ESP32-S3 BLE-link en JK-BMS BLE-activiteit op de gedeelde controller.
+- De betekenis van de piepjes is niet vastgesteld. Er zijn geen gelijktijdige BlueZ/HCI-logs; de waarneming bewijst geen succesvolle verbinding en geen causaliteit.
+- Geen isolatie-experiment of wijziging aan BLE-services, adapter of apparaten uitgevoerd of geautoriseerd. Zie `BLE_DIAGNOSTIC_2026-12-02.md` voor de volledige kwalificatie en beperkingen.
