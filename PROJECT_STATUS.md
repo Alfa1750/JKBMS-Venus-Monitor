@@ -1,12 +1,14 @@
 # Project status
 
 ## Current development state — 2026-12-02
-- Protected recovery branch `recovery-v0.1.6` remains an exact copy of the confirmed v0.1.6 commit. All v0.1.7 work is on `main`.
-- v0.1.7 dual-device implementation has started: validated one-or-two-device configuration with legacy single-device compatibility, per-device D-Bus service identities, a shared asyncio supervisor with isolated BLE transport workers and per-device restart handling, and updated SetupHelper startup gating, and added configuration unit tests (not executed).
-- Package and D-Bus ProcessVersion metadata are set to 0.1.7.
-- New `devices` entries require explicit DeviceInstance values; they must be checked for uniqueness against all battery services on the target, not only within this monitor.
-- This is static implementation only. No tests, builds, installations, service starts or device operations have been performed. Runtime validation on the clean test Pi remains pending explicit user approval.
-- See `V0.1.7_MULTI_BMS_PLAN.md` for current implementation details and remaining review items.
+- Protected recovery branch `recovery-v0.1.6` remains an exact copy of the confirmed v0.1.6 commit. All v0.1.7 dual-BMS development remains on `main`.
+- The user installed v0.1.7 on the clean test Pi and configured two JK-BMS MAC addresses. The first runtime attempt failed during D-Bus service construction, before either BLE worker started.
+- Runtime traceback identified a duplicate root object-path registration (`/`) because each `VeDbusService` used the process-shared default dbus-python system-bus connection.
+- Corrected `src/dbus_service.py` on `main` in commit `b8bcad6b6f92dec81155464835a1a08632d927fb`: each battery service now receives its own dedicated `dbus.bus.BusConnection`, selecting the system or session bus according to the environment. This follows the multi-service connection pattern used by Victron's own dbus-smappee implementation.
+- GitHub commit and updated source were verified by readback. This is a source-level correction only; it has not been installed or runtime-verified. No tests or builds were started by the assistant.
+- Before distributing this correction through SetupHelper, increment the package and D-Bus ProcessVersion beyond the already-installed v0.1.7 version.
+- New `devices` entries require explicit DeviceInstance values; target-wide uniqueness still needs confirmation. Runtime validation must remain on the clean test Pi.
+- See `V0.1.7_MULTI_BMS_PLAN.md` for implementation details and remaining review items.
 
 
 ## Goal
