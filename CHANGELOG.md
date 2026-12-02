@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-02 — BLE/HCI connection failure diagnostics documented
+
+- Added `BLE_DIAGNOSTIC_2026-12-02.md` to capture the user's read-only test-Pi observations for both JK-BMS devices, the v0.1.7 BlueZ connection failures, Cypress UART controller identification, kernel HCI errors and dbus-ble-sensors 0.35 inspection.
+- Confirmed observations include both BMS devices visible in BlueZ but disconnected, D-Bus battery service registration, repeated `le-connection-abort-by-local`, and kernel `hci0` timeouts/HCI frame errors.
+- Recorded dbus-ble-sensors 0.35 raw-HCI scan-control symbols and `ContinuousScan=0`. The binary inspection does not establish active scan cadence or causation.
+- Raw-HCI interference with BlueZ is recorded strictly as an unproven hypothesis. The document explicitly protects dbus-ble-sensors because Mopeka and Ruuvi depend on it.
+- Next work is source-level investigation of the exact 0.35 scan lifecycle and identification of the controller UART protocol driver/firmware path. Read-only diagnostics only until the user authorizes a specific experiment.
+- Documentation only. No tests, builds, installations, service operations, Bluetooth resets or device changes were performed.
+
 ## 2026-11-30 — BT Info Screen and upstream JK decoder inspection
 - Inspected saved BT Info Screen configuration and migration-plan files.
 - Confirmed BT Info Screen uses syssi/esphome-jk-bms, component jk_bms_ble, protocol JK02_32S, throttle 5s; its decoder is external rather than already migrated into the project's own component ZIP.
