@@ -384,3 +384,11 @@
 - Official BlueZ Device1 documentation confirms `Disconnect()` can cancel a preceding `Connect()` call whose reply has not yet arrived.
 - Added explicit Connect-attempt tracking before awaiting the D-Bus method. Cleanup now attempts `Disconnect()` after an interrupted/pending Connect as well as after an established connection, then resets the state.
 - Commit `b8c053e21c9356e92617855f067225cba7bc4657` verified by fetching the commit and rereading `src/bluez_transport.py`. No tests, builds, installations or device operations were performed.
+
+## 2026-12-02 — Prefer cached BlueZ Device1 objects before discovery
+- User-provided test-Pi diagnostics showed both JK-BMS devices already present in BlueZ ObjectManager under the configured `hci0` adapter while `Discovering=False`.
+- Changed `src/bluez_transport.py` to find and use an existing adapter-scoped Device1 object without starting discovery. The existing bounded StartDiscovery/StopDiscovery path remains as fallback only when the target device is absent.
+- Added INFO logging for cache-hit and discovery-fallback paths. Existing per-adapter connection lock, pending-Connect cleanup, notification setup and read-only request allowlist were not changed.
+- Commit `5eed372e626769bdb19967d63e037e424d49b74e`; source commit and readback verified.
+- Documentation updated on `main`. No tests, builds, installations, service starts or Pi operations were performed. Runtime behavior remains unverified; this change reduces discovery use but does not establish the root cause of Connect failures or prove the raw-HCI conflict.
+
