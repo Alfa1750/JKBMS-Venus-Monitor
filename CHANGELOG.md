@@ -319,3 +319,10 @@
 ## 2026-12-02 — v0.1.7 configuration test coverage added
 - Added `tests/test_config.py` covering legacy v0.1.6 configuration compatibility, two-device configuration, duplicate Bluetooth MAC rejection, duplicate DeviceInstance rejection, invalid device counts and mixed-format rejection.
 - Tests were added but deliberately not executed. User approval is required before running tests.
+
+
+## 2026-12-02 — v0.1.7 BlueZ and Victron identity review
+- Official BlueZ Adapter1 documentation confirms each D-Bus client can request one discovery session per adapter; the discovery procedure is shared and each StopDiscovery releases one session. The two transports create separate MessageBus clients, so overlapping discovery sessions are supported by the documented model. Simultaneous connection/notification behavior with the two actual JK-BMS devices remains untested.
+- Victron D-Bus documentation confirms product service names use a unique connection identifier as the service-name suffix and that `/DeviceInstance` must be unique per device class. The MAC-derived suffix is used only for service-name uniqueness; it is not treated as the DeviceInstance.
+- Tightened new multi-device configuration: DeviceInstance must be explicitly supplied for every `devices[]` entry. Legacy single-device configuration retains its v0.1.6 default for compatibility. Values still require checking against every existing battery service on the target.
+- Added the explicit-instance validation test and corrected the duplicate-MAC fixture by static inspection. Tests remain unexecuted.
