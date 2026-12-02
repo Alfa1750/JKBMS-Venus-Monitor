@@ -418,3 +418,10 @@
 - Changed the monitor to abandon the current session if BlueZ does not confirm Connected, or to wait for the observed Connected-to-disconnected transition before retrying. The transport now records confirmed connection state for safe cleanup and logs both property transitions.
 - Commit `ce9f7dffb1f82adea992892efcbcf949a582bc78` verified by fetching the commit and rereading `src/bluez_transport.py` from GitHub.
 - Static correction only; no tests, builds, installations, service starts or Pi/device operations were performed. Runtime validation is still required on the clean test Pi.
+
+
+## 2026-12-02 — ESP32-S3 loskoppeling: onbevestigde BLE-waarneming
+- Vastgelegd dat de gebruiker na het loskoppelen van de ESP32-S3 Waveshare-display (BLE-link met de Raspberry Pi) JK-BMS-piepjes hoorde; na langere tijd losgekoppeld kwamen de piepjes opnieuw.
+- Geregistreerd als niet-gecontroleerde en niet-reproduceerbare waarneming. De betekenis van de piepjes en een eventueel causaal verband met ESP/BLE-controller zijn onbekend.
+- Geen code, configuratie, service of hardware gewijzigd; geen test of experiment uitgevoerd.
+- Details en interpretatiegrenzen: `BLE_DIAGNOSTIC_2026-12-02.md`.
