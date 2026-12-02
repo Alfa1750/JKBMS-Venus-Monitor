@@ -1,8 +1,10 @@
-"""Standalone JK monitor entry point."""
+"""Standalone dual-device JK monitor entry point."""
 from __future__ import annotations
+
 import asyncio
 import logging
 import threading
+
 from gi.repository import GLib
 
 from .config import load_config
@@ -11,33 +13,68 @@ from .dbus_service import JKDbusService
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("jk-bms-monitor")
+DBUS_SERVICE_PREFIX = "com.victronenergy.battery.jkbmsmon"
+
+
+def _service_name(config):
+    if config.get("legacy_single"):
+        # Keep the existing v0.1.6 D-Bus identity for legacy single-device configs.
+        return DBUS_SERVICE_PREFIX
+    # A stable MAC-derived suffix gives each physical BMS its own bus name.
+    suffix = config["address"].replace(":", "").lower()
+    return f"{DBUS_SERVICE_PREFIX}_{suffix}"
 
 
 def main():
-    config = load_config()
-    if not config["address"]:
-        raise RuntimeError("Set the JK-BMS Bluetooth MAC address in the configuration file.")
-    dbus_service = JKDbusService(instance=config.get("instance", 0), name=config.get("device_name", "JK-BMS Monitor"))
+    configs = load_config()
+    services = []
 
-    def received(data):
-        dbus_service.update(data)
+    # Register all battery services before starting BLE workers. A registration
+    # failure therefore prevents a partially initialized multi-device monitor.
+    for config in configs:
+        service = JKDbusService(
+            instance=config["instance"],
+            name=config["device_name"],
+            service_name=_service_name(config),
+        )
+        services.append((config, service))
 
     main_loop = GLib.MainLoop()
 
-    def transport_worker():
-        async def run():
-            transport = BluezJKTransport(config["address"], received, config["adapter"], dbus_service.set_disconnected, dbus_service.set_bms_name)
-            try:
-                await transport.run()
-            finally:
-                dbus_service.set_disconnected()
+    async def run_device(config, dbus_service):
+        address = config["address"]
+        transport = BluezJKTransport(
+            address,
+            dbus_service.update,
+            config["adapter"],
+            dbus_service.set_disconnected,
+            dbus_service.set_bms_name,
+        )
         try:
-            asyncio.run(run())
+            await transport.run()
+        except asyncio.CancelledError:
+            raise
         except Exception:
-            log.exception("BLE transport terminated")
+            # A terminal failure for one device must not stop the other BMS.
+            log.exception("BLE worker terminated for JK-BMS %s", address)
+        finally:
+            dbus_service.set_disconnected()
+
+    async def run_all_devices():
+        await asyncio.gather(
+            *(run_device(config, service) for config, service in services)
+        )
+        # Only quit the application when every device worker has terminated.
+        GLib.idle_add(main_loop.quit)
+
+    def transport_worker():
+        try:
+            asyncio.run(run_all_devices())
+        except Exception:
+            log.exception("BLE worker supervisor terminated")
             GLib.idle_add(main_loop.quit)
 
-    thread = threading.Thread(target=transport_worker, name="jk-ble", daemon=True)
+    thread = threading.Thread(target=transport_worker, name="jk-ble-supervisor", daemon=True)
     thread.start()
     main_loop.run()
 
