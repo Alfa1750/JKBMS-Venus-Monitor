@@ -327,3 +327,11 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Prepare the SetupHelper branch `v0.1.7` from the reviewed `main` head. The existing `gitHubInfo` value already points to `Alfa1750:v0.1.7`.
 - This is package preparation only. No installation or service operation is performed by the assistant. The user will perform the next installation on the designated clean test Pi.
 - Before interpreting dual-BMS results, confirm both configured `DeviceInstance` values are free among existing battery services on that test Pi. Camper production Pi remains excluded.
+
+## BLE connection lifecycle correction — 2026-12-02
+- Reconciled the active development branch: the earlier adapter-lock implementation existed on branch `v0.1.7`, but was absent from `main`. Per the user's workflow decision, `main` is the sole active development branch for version 0.1.7; the protected `recovery-v0.1.6` remains untouched.
+- On `main`, commit `a14a409dbf12bd778461a7fd8068c4c6003b0c08` adds a per-adapter asyncio lock around connection setup and session cleanup.
+- The 60-second timeout now applies to connection setup only after the worker acquires the adapter lock. Waiting for the other BMS worker's turn no longer consumes that connection timeout.
+- Failed setup cleanup is performed before releasing the lock. Normal session cleanup also acquires the same lock, preventing StopNotify/Disconnect from overlapping another worker's Connect/discovery setup.
+- The lock is released after notification subscription succeeds; healthy notification sessions for both BMS devices can remain active concurrently.
+- GitHub commit was confirmed and `src/bluez_transport.py` reread. No tests, builds, installations, service operations or Pi actions were performed. Runtime behavior remains unverified on the test Pi.
