@@ -207,6 +207,7 @@ class BluezJKTransport:
             except asyncio.TimeoutError:
                 connected = await self._device_properties_proxy.call_get(DEVICE, "Connected")
                 self._device_connected = bool(self._unwrap(connected))
+                self._device_connected_seen = self._device_connected
                 if not self._device_connected:
                     return
 
@@ -258,6 +259,7 @@ class BluezJKTransport:
                 self._connect_attempted = False
                 self._session_connected = True
                 self._device_connected = True
+                self._device_connected_seen = True
                 return
 
     def _properties_changed(self, interface_name, changed, invalidated):
