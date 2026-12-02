@@ -12,7 +12,7 @@ DEFAULTS = {
 }
 
 
-def _validate_device(values, index):
+def _validate_device(values, index, default_instance=None):
     if not isinstance(values, dict):
         raise ValueError(f"devices[{index}] must be a JSON object")
 
@@ -27,7 +27,9 @@ def _validate_device(values, index):
     if not isinstance(adapter, str) or not re.fullmatch(r"hci[0-9]+", adapter):
         raise ValueError(f"devices[{index}].adapter must be an hci device name such as hci0")
 
-    instance = values.get("instance", index)
+    if "instance" not in values and default_instance is None:
+        raise ValueError(f"devices[{index}].instance must be set explicitly and be unique among Venus OS battery services")
+    instance = values.get("instance", default_instance)
     if not isinstance(instance, int) or isinstance(instance, bool) or instance < 0:
         raise ValueError(f"devices[{index}].instance must be a non-negative integer")
 
@@ -70,7 +72,7 @@ def load_config(path=CONFIG_PATH):
         legacy.update(values)
         legacy["instance"] = values.get("instance", 0)
         legacy["device_name"] = values.get("device_name", DEFAULTS["device_name"])
-        configs = [_validate_device(legacy, 0)]
+        configs = [_validate_device(legacy, 0, default_instance=0)]
         configs[0]["legacy_single"] = True
 
     addresses = [device["address"] for device in configs]
