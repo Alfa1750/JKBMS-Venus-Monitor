@@ -399,3 +399,5 @@
 - Source commit: `5e4cb958d790e4380ad87e7a7480de143603c0f3`; commit and source readback verified on `main`.
 - No tests, builds, installations, service starts or Pi/device operations were performed. Runtime validation remains for the user on the clean test Pi only.
 - **Operational constraint:** never stop, disable, restart, reconfigure or otherwise interfere with Victron `dbus-ble-sensors`; the user's Mopeka and Ruuvi sensors depend on it. Do not disturb the camper Pi or ESP32 BLE connection.
+
+- Follow-up static review latched the Connected state after a property-read recovery and successful Connect reply, so a later Connected=false signal is recognized even if the initial Connected=true signal was missed. Source-only correction; no tests or Pi operations.
