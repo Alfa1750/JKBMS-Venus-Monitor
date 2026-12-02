@@ -362,3 +362,11 @@
 - Applied the same established pattern in `src/dbus_service.py`: each `VeDbusService` now receives a newly constructed system- or session-bus connection, while retaining deferred registration and all existing measurement paths.
 - Fix committed on `main`: `b8bcad6b6f92dec81155464835a1a08632d927fb`. Commit metadata and the changed file were fetched again from GitHub and verified.
 - Static source correction only. No tests, builds, installations, service starts or device operations were performed by the assistant. The correction still requires a package version increment and user-led installation/runtime verification on the clean test Pi.
+
+
+## 2026-12-02 — v0.1.7 corrective SetupHelper package prepared
+- Retain package version `v0.1.7`. The user confirms their SetupHelper workflow supports downloading/reinstalling the same version; no package or D-Bus ProcessVersion bump is needed solely for this correction.
+- The independent D-Bus connection correction remains in the v0.1.7 source on `main`.
+- Prepare branch `v0.1.7` from the reviewed `main` head so the existing `gitHubInfo` value `Alfa1750:v0.1.7` resolves to the corrective package.
+- Package preparation only: no installation, service start, build or Pi operation performed by the assistant. The user will install on the clean test Pi.
+- The D-Bus correction is not runtime-validated. Confirm configured DeviceInstance values do not collide with existing battery services on the test Pi before interpreting the dual-BMS test.
