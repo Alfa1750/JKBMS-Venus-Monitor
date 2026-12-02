@@ -268,3 +268,12 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - A dedicated **Cell Voltages** entry is now visible in Venus OS. Earlier v0.1.5 testing had not shown individual cell details in the UI; the v0.1.6 installation and GUI now show the separate cell-voltage page entry.
 - User reports that all v0.1.6 changes are working and expresses strong satisfaction with the result. This is positive live validation on the user's Venus OS system.
 - No additional actions were performed by the assistant on the Pi; validation was based on user screenshots and reported installation confirmation.
+
+
+## 2026-12-02 — Development baseline for v0.1.7
+- Protected recovery branch: `recovery-v0.1.6`, created from the confirmed v0.1.6 main commit `091d281641cb0a94cee7116a7b3b2effd846e19b`.
+- Development branch: `main`, starting from the same v0.1.6 baseline. Current package version remains v0.1.6 until implementation begins.
+- Next version target: v0.1.7, supporting two independently connected JK-BMS devices, each with a separate BLE transport/session, Victron D-Bus battery service, unique DeviceInstance, device name and telemetry.
+- A failure or reconnect of one device must not interrupt or cross-contaminate the other device.
+- Detailed scope and verification criteria: `V0.1.7_MULTI_BMS_PLAN.md`.
+- Planning/documentation only. No implementation, tests, builds, installs or device operations performed.
