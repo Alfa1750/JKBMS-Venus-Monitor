@@ -1,6 +1,9 @@
 """Measurement-only Victron battery D-Bus service."""
 from __future__ import annotations
+import os
 import sys
+
+import dbus
 from gi.repository import GLib
 from dbus.mainloop.glib import DBusGMainLoop
 
@@ -8,6 +11,30 @@ VELIB = "/opt/victronenergy/dbus-systemcalc-py/ext/velib_python"
 if VELIB not in sys.path:
     sys.path.insert(0, VELIB)
 from vedbus import VeDbusService
+
+
+# dbus-python's SystemBus()/SessionBus() helpers share a connection in-process.
+# VeDbusService exports a root object at '/', so each service needs a distinct
+# BusConnection when multiple services live in the same Python process.
+class SystemBus(dbus.bus.BusConnection):
+    def __new__(cls):
+        return dbus.bus.BusConnection.__new__(
+            cls, dbus.bus.BusConnection.TYPE_SYSTEM
+        )
+
+
+class SessionBus(dbus.bus.BusConnection):
+    def __new__(cls):
+        return dbus.bus.BusConnection.__new__(
+            cls, dbus.bus.BusConnection.TYPE_SESSION
+        )
+
+
+def _new_dbus_connection():
+    if "DBUS_SESSION_BUS_ADDRESS" in os.environ:
+        return SessionBus()
+    return SystemBus()
+
 
 MAX_TIME_TO_GO_SECONDS = 864000
 DISCHARGE_CURRENT_THRESHOLD_A = 0.1
@@ -27,7 +54,9 @@ class JKDbusService:
     def __init__(self, instance=0, name="JK-BMS Monitor", service_name="com.victronenergy.battery.jkbmsmon"):
         DBusGMainLoop(set_as_default=True)
         self.service_name = service_name
-        self.service = VeDbusService(self.service_name, register=False)
+        self.service = VeDbusService(
+            self.service_name, bus=_new_dbus_connection(), register=False
+        )
         self.cell_paths = []
         self.cell_count = 0
         self.fallback_name = name
