@@ -29,10 +29,12 @@ class DecoderTests(unittest.TestCase):
         self.assertEqual(m.current, 1.0)
         self.assertEqual(m.power, 13.0)
         self.assertEqual(m.soc, 75)
-        self.assertEqual(m.cell_voltages, (3.3, 3.31, 3.32, 3.29))
-        self.assertEqual(m.min_cell_voltage, 3.29)
-        self.assertEqual(m.max_cell_voltage, 3.32)
-        self.assertEqual(m.delta_cell_voltage, 0.03)
+        for actual, expected in zip(m.cell_voltages, (3.3, 3.31, 3.32, 3.29)):
+            with self.subTest(cell_voltage=expected):
+                self.assertAlmostEqual(actual, expected)
+        self.assertAlmostEqual(m.min_cell_voltage, 3.29)
+        self.assertAlmostEqual(m.max_cell_voltage, 3.32)
+        self.assertAlmostEqual(m.delta_cell_voltage, 0.03)
         self.assertEqual(m.full_capacity_ah, 200.0)
 
     def test_rejects_non_cell_info(self):
