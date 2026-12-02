@@ -358,3 +358,5 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - Commit `5e4cb958d790e4380ad87e7a7480de143603c0f3` created on `main`; source file was fetched again and the new watcher/error handling was verified by readback.
 - Static change only. No tests, builds, installations, service starts or Pi/device operations were performed. The runtime effect on Venus OS 3.85 / BlueZ 5.72 remains unverified.
 - `dbus-ble-sensors` is a protected runtime dependency for the user's Mopeka and Ruuvi sensors and must not be stopped, disabled, restarted, reconfigured or otherwise altered. The camper Pi and ESP32 BLE connection remain out of scope.
+
+- Follow-up static review: latched the observed Connected state when it is recovered by a property read (not only by signal) and after a successful Connect reply, ensuring a subsequent Connected=false signal can complete the abort lifecycle wait. This is included in the follow-up source commit; no runtime operations were performed.
