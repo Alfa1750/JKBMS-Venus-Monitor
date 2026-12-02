@@ -326,3 +326,11 @@
 - Victron D-Bus documentation confirms product service names use a unique connection identifier as the service-name suffix and that `/DeviceInstance` must be unique per device class. The MAC-derived suffix is used only for service-name uniqueness; it is not treated as the DeviceInstance.
 - Tightened new multi-device configuration: DeviceInstance must be explicitly supplied for every `devices[]` entry. Legacy single-device configuration retains its v0.1.6 default for compatibility. Values still require checking against every existing battery service on the target.
 - Added the explicit-instance validation test and corrected the duplicate-MAC fixture by static inspection. Tests remain unexecuted.
+
+
+## 2026-12-02 — v0.1.7 static review pass 2
+- Re-read the current dual-device config loader, asyncio supervisor, D-Bus service, BlueZ transport, SetupHelper run script and configuration tests from GitHub main.
+- Static review found no new cross-device data-routing or charge-control path in the reviewed implementation. Each configured device is passed to its own D-Bus service and transport worker; the worker retry loop is per-device.
+- The SetupHelper run gate only detects a MAC-shaped string. Full JSON and device validation remains in Python, so malformed/incomplete configuration can pass the shell gate and then fail in the application process. This remains a configuration-error/restart behavior to verify.
+- The connected GitHub tools expose workflow-run inspection but no workflow dispatch or remote test execution. The tests have not been run; no alternate/local execution environment was used.
+- v0.1.7 is not yet cleared for installation. Tests, target DeviceInstance collision checks and simultaneous two-BMS runtime validation remain outstanding.
