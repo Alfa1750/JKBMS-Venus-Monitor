@@ -6,7 +6,7 @@
 - Runtime traceback identified a duplicate root object-path registration (`/`) because each `VeDbusService` used the process-shared default dbus-python system-bus connection.
 - Corrected `src/dbus_service.py` on `main` in commit `b8bcad6b6f92dec81155464835a1a08632d927fb`: each battery service now receives its own dedicated `dbus.bus.BusConnection`, selecting the system or session bus according to the environment. This follows the multi-service connection pattern used by Victron's own dbus-smappee implementation.
 - GitHub commit and updated source were verified by readback. This is a source-level correction only; it has not been installed or runtime-verified. No tests or builds were started by the assistant.
-- Before distributing this correction through SetupHelper, increment the package and D-Bus ProcessVersion beyond the already-installed v0.1.7 version.
+- The user confirms that SetupHelper can be used to download/reinstall the same package version. Keep package metadata and D-Bus ProcessVersion at v0.1.7; do not increment the version solely for this corrective re-download.
 - New `devices` entries require explicit DeviceInstance values; target-wide uniqueness still needs confirmation. Runtime validation must remain on the clean test Pi.
 - See `V0.1.7_MULTI_BMS_PLAN.md` for implementation details and remaining review items.
 
@@ -319,3 +319,11 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - The only code change after the initial failing run was the test-only floating-point comparison correction; decoder implementation was not changed.
 - This confirms the current unit-test suite on GitHub Actions only. It does not validate BLE concurrency, D-Bus service registration, DeviceInstance uniqueness on the target, Venus OS systemcalc/regulation behavior or package lifecycle.
 - No test Pi, camper Pi, installation, service, build or hardware operation was performed.
+
+
+## 2026-12-02 — v0.1.7 corrective package prepared for SetupHelper
+- User confirmed the practical SetupHelper workflow supports downloading/reinstalling the same package version. The corrective package therefore remains v0.1.7; package metadata, `gitHubInfo` and D-Bus `/Mgmt/ProcessVersion` are not incremented.
+- The corrected source on `main` includes the independent D-Bus connection fix from `b8bcad6b6f92dec81155464835a1a08632d927fb`. GitHub Actions previously passed all 18 unit tests on the code before this D-Bus correction; that run does not validate the correction.
+- Prepare the SetupHelper branch `v0.1.7` from the reviewed `main` head. The existing `gitHubInfo` value already points to `Alfa1750:v0.1.7`.
+- This is package preparation only. No installation or service operation is performed by the assistant. The user will perform the next installation on the designated clean test Pi.
+- Before interpreting dual-BMS results, confirm both configured `DeviceInstance` values are free among existing battery services on that test Pi. Camper production Pi remains excluded.
