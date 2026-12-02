@@ -190,9 +190,13 @@ class BluezJKTransport:
         self._device_connected = connected
         if connected:
             self._device_connected_seen = True
+            self._session_connected = True
             self._device_connected_event.set()
+            log.info("JK peripheral %s reported Connected=True by BlueZ", self.address)
         elif self._device_connected_seen:
+            self._session_connected = False
             self._device_disconnected_event.set()
+            log.info("JK peripheral %s reported Connected=False by BlueZ", self.address)
 
     async def _wait_for_connect_abort_resolution(self):
         # BlueZ may report le-connection-abort-by-local even though it briefly
@@ -209,9 +213,17 @@ class BluezJKTransport:
                 self._device_connected = bool(self._unwrap(connected))
                 self._device_connected_seen = self._device_connected
                 if not self._device_connected:
-                    return
+                    raise TimeoutError(
+                        f"BlueZ did not confirm a connection for {self.address} after "
+                        "le-connection-abort-by-local; abandoning this session before retry"
+                    )
 
         if self._device_connected:
+            self._session_connected = True
+            log.info(
+                "JK peripheral %s reached Connected=True after local abort; waiting for BlueZ disconnect",
+                self.address,
+            )
             await asyncio.wait_for(self._device_disconnected_event.wait(), timeout=25)
 
     async def _connect_device(self, device):
@@ -251,6 +263,12 @@ class BluezJKTransport:
                 await self._wait_for_connect_abort_resolution()
                 self._device_connected = False
                 if attempt < 3:
+                    log.info(
+                        "JK peripheral %s completed the Connected/disconnected lifecycle; "
+                        "retrying Connect (%d/3)",
+                        self.address,
+                        attempt + 1,
+                    )
                     continue
                 raise TimeoutError(
                     f"BlueZ repeatedly aborted the local LE connection for {self.address}"
