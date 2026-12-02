@@ -206,7 +206,7 @@ class BluezJKTransport:
             except asyncio.CancelledError:
                 raise
             except Exception:
-                log.exception("BLE transport attempt failed; cleaning up and retrying")
+                log.exception("BLE transport attempt failed for JK-BMS %s on %s; cleaning up and retrying", self.address, self.adapter)
                 await self._disconnect_session()
                 if not self._closed:
                     await asyncio.sleep(5)
