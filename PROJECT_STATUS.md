@@ -285,3 +285,11 @@ See CHANGELOG.md for milestones. BLE_DECODER_DESIGN.md, DECODER_SCAFFOLD.md and 
 - The first dual-device implementation pass is recorded above and in `CHANGELOG.md`; it is static-code work and has not been runtime-validated.
 - A failure or reconnect of one device must not interrupt or cross-contaminate the other device.
 - Detailed scope, implementation progress and remaining review items: `V0.1.7_MULTI_BMS_PLAN.md`.
+
+
+## v0.1.7 static review pass 2 — 2026-12-02
+- Re-read the current multi-device configuration, main supervisor, D-Bus service, BlueZ transport, SetupHelper run gate and configuration tests on `main`.
+- Static review found the two worker paths retain separate configuration, transport, D-Bus service and callbacks; the supervisor's per-device retry loop does not intentionally terminate the other worker. No new cross-device data-routing or control-path issue was identified in the reviewed files.
+- The SetupHelper shell gate is deliberately only a MAC-shape check; full JSON/device validation remains in Python. A malformed or incomplete config can therefore reach Python, fail validation and be restarted by the service supervisor. This is a configuration-error/logging concern, not proof of valid configuration.
+- No GitHub Actions workflow-dispatch or remote test-execution action is available through the connected GitHub tools. The unittest suite has therefore not been executed; no local/alternate execution environment was used.
+- Remaining before installation: execute the tests in an authorized environment, check DeviceInstance values against all battery services on the test Pi, then perform the user-led dual-BMS runtime validation. Do not install v0.1.7 yet.
