@@ -11,6 +11,13 @@
 - See `V0.1.7_MULTI_BMS_PLAN.md` for implementation details and remaining review items.
 
 
+## BLE cached-device discovery correction — 2026-12-02
+- User-provided read-only BlueZ diagnostics on the Venus OS 3.85 test Pi showed `hci0 Discovering=False` while both configured JK-BMS addresses already existed as `org.bluez.Device1` objects under `/org/bluez/hci0/`, both disconnected and advertising the JK service UUID.
+- Static review confirmed `src/bluez_transport.py` previously called `Adapter1.StartDiscovery` unconditionally, even when the target Device1 object was already present.
+- Updated `main` to use the matching adapter-scoped cached Device1 object directly. Bounded discovery is now a fallback only when the target is absent; the existing adapter lock, Connect tracking, cleanup and GATT setup remain unchanged. Added log messages to distinguish cache-hit and discovery-fallback paths.
+- Commit `5eed372e626769bdb19967d63e037e424d49b74e` verified and `src/bluez_transport.py` reread from GitHub. No tests, builds, installations, service starts or Pi operations were performed. Runtime effect is unverified.
+- This reduces unnecessary BlueZ discovery requests but does not prove or eliminate the suspected raw-HCI interaction with `dbus-ble-sensors`, nor does it establish that `Device1.Connect` will now succeed.
+
 ## Goal
 Standalone Venus OS monitor for up to two JK-BMS devices (JK02_32S initially), each reading BLE and publishing monitoring data through its own Victron battery D-Bus service.
 
